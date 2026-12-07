@@ -1,0 +1,238 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ArticleCard from '../../components/blog/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { writing } from '../../data/cv.js';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))];
+const count = posts.length + 1; // + the Medium article
+// Topic chips: tags that narrow the list, so a tag every post carries is left out.
+const topics = [...new Set(posts.flatMap((p) => p.data.tags))].filter(
+  (t) => !posts.every((p) => p.data.tags.includes(t)),
+);
+const example = posts[0]?.data.tags[0]?.replaceAll('-', ' ');
+---
+
+<SiteLayout
+  title="Writing — Ronen Mars"
+  description="Articles by Ronen Mars on frontend architecture, developer tooling, and building Threadbase."
+  current="writing"
+  address={{ back: '/', backLabel: 'Back to home', path: '~/writing', icon: 'writing' }}
+>
+  <main id="main" class="wrap blog-index">
+    <p class="sec-meta">~/writing · {count} {count === 1 ? 'topic' : 'topics'}</p>
+    <h1 class="sec-title t1">Writing</h1>
+    <p class="sec-lede">Notes on frontend architecture, developer tooling, and building Threadbase.</p>
+
+    <div class="help">
+      <div class="help-head"><span><Icon name="writing" size={20} />HELP TOPICS</span><span>newest first</span></div>
+      <form class="t-find" role="search" hidden>
+        <div class="t-search">
+          <label for="find">Find a topic</label>
+          <div class="t-search-row">
+            <input id="find" type="search" autocomplete="off" placeholder={example && `e.g. ${example}`} />
+            <button class="btn" type="submit">Find</button>
+          </div>
+        </div>
+        {
+          topics.length > 0 && (
+            <div class="t-filters" role="group" aria-label="Filter by topic">
+              <button class="btn" type="button" aria-pressed="true" data-tag="">
+                All ({count})
+              </button>
+              {topics.map((t) => (
+                <button class="btn" type="button" aria-pressed="false" data-tag={t}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </form>
+      <p class="t-none" hidden>No topics match. Try another word.</p>
+      <p class="sr-only t-status" role="status"></p>
+      {
+        years.map((year) => (
+          <section aria-labelledby={`y${year}`}>
+            <h2 class="t-group" id={`y${year}`}>
+              {year}
+            </h2>
+            <ol class="topics" role="list">
+              {posts
+                .filter((p) => p.data.pubDate.getUTCFullYear() === year)
+                .map((post) => (
+                  <ArticleCard post={post} first={post === posts[0]} />
+                ))}
+            </ol>
+          </section>
+        ))
+      }
+      {
+        posts.length === 0 && (
+          <p class="t-empty">
+            No articles published here yet. New ones land on this page and in the RSS feed.
+          </p>
+        )
+      }
+      <section aria-labelledby="elsewhere">
+        <h2 class="t-group" id="elsewhere">Elsewhere</h2>
+        <ol class="topics" role="list">
+          <li class="topic" data-tags="">
+            <p class="t-meta">Medium · BigPanda Engineering</p>
+            <h3>
+              <a href={writing.href}>
+                {writing.title}
+                <Icon name="external" size={14} class="ext" />
+                <span class="sr-only">(on Medium)</span>
+              </a>
+            </h3>
+            <p class="t-desc">{writing.description}</p>
+          </li>
+        </ol>
+      </section>
+      <div class="help-foot">
+        <a class="btn rss-btn" href="/blog/rss.xml"><Icon name="rss" size={20} />rss.xml</a>
+      </div>
+    </div>
+  </main>
+</SiteLayout>
+
+<script>
+  // Find and topic chips: a client-side filter over the list. Hidden without script and
+  // when there is only one topic to find.
+  const form = document.querySelector<HTMLFormElement>('.t-find');
+  const items = [...document.querySelectorAll<HTMLElement>('.help .topic')];
+  if (form && items.length > 1) {
+    const input = form.querySelector('input')!;
+    const none = document.querySelector<HTMLElement>('.t-none')!;
+    const status = document.querySelector('.t-status')!;
+    let tag = '';
+    const apply = () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      items.forEach((li) => {
+        const hit =
+          (!q || li.textContent!.toLowerCase().includes(q)) && (!tag || li.dataset.tags!.split(' ').includes(tag));
+        li.hidden = !hit;
+        if (hit) shown++;
+      });
+      document.querySelectorAll<HTMLElement>('.help > section').forEach((sec) => {
+        sec.hidden = !sec.querySelector('.topic:not([hidden])');
+      });
+      none.hidden = shown > 0;
+      status.textContent = `${shown} of ${items.length} topics`;
+    };
+    form.hidden = false;
+    input.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      apply();
+    });
+    form.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-tag]');
+      if (!btn) return;
+      tag = btn.dataset.tag!;
+      form.querySelectorAll('[data-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      apply();
+    });
+  }
+</script>
+
+<style>
+  .blog-index {
+    padding-top: 10px;
+    padding-bottom: 72px;
+  }
+  .t-group {
+    margin: 0 16px;
+    padding: 18px 0 6px;
+    font: 700 14px/20px var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--surface-muted);
+  }
+  .rss-btn {
+    font: 700 15px/20px var(--mono);
+  }
+  .t-find {
+    display: grid;
+    gap: 16px;
+    margin: 0 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .t-find[hidden],
+  .help [hidden] {
+    display: none;
+  }
+  .t-find label {
+    display: block;
+    font: 700 15px/22px var(--sans);
+  }
+  .t-search-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .t-search-row input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: var(--well);
+    color: var(--surface-fg);
+    box-shadow: var(--sunken);
+    font: 400 17px/24px var(--sans);
+  }
+  .t-search-row input::placeholder {
+    color: var(--surface-muted);
+  }
+  .t-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .t-filters .btn,
+  .t-search-row .btn {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .t-search-row .btn {
+    min-height: 48px;
+  }
+  .t-none {
+    padding: 24px 16px;
+    color: var(--surface-muted);
+  }
+  .t-empty {
+    padding: 24px 16px;
+    color: var(--surface-muted);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 1024px) {
+    .blog-index {
+      padding-top: 64px;
+      padding-bottom: 96px;
+    }
+    .t-group,
+    .t-find {
+      margin: 0 28px;
+    }
+    .t-find {
+      grid-template-columns: minmax(0, 480px) auto;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px 32px;
+      padding: 20px 0;
+    }
+    .t-none {
+      padding: 28px;
+    }
+    .t-empty {
+      padding: 28px;
+    }
+  }
+</style>

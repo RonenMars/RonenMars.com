@@ -1,0 +1,504 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { getImage } from 'astro:assets';
+import SiteLayout from './SiteLayout.astro';
+import ArticleHeader from '../components/blog/ArticleHeader.astro';
+import ArticleNavigation from '../components/blog/ArticleNavigation.astro';
+import SeriesNavigation from '../components/blog/SeriesNavigation.astro';
+import ArticleCard from '../components/blog/ArticleCard.astro';
+import Icon from '../components/Icon.astro';
+import { type Post, postUrl, seriesPosts, relatedPosts } from '../lib/blog';
+import '../styles/prose.css';
+
+interface Props {
+  post: Post;
+  /** Every post on this build, newest first. */
+  posts: Post[];
+  older?: Post;
+  newer?: Post;
+  headings: MarkdownHeading[];
+}
+
+const { post, posts, older, newer, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, author, heroImage, heroImageAlt, tags, toc, cta, draft } = post.data;
+
+const ogImage = heroImage ? (await getImage({ src: heroImage, width: 1200, format: 'jpg' })).src : undefined;
+const url = new URL(postUrl(post), Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  author: { '@type': 'Person', name: author, url: 'https://www.ronenmars.com/' },
+  mainEntityOfPage: url,
+  url,
+  ...(ogImage && { image: new URL(ogImage, Astro.site).href }),
+  ...(tags.length && { keywords: tags.join(', ') }),
+};
+const sections = headings.filter((h) => h.depth === 2 || h.depth === 3);
+// `toc: false` hides it; unset shows it once there are three or more `##` sections.
+const showToc = toc ?? headings.filter((h) => h.depth === 2).length >= 3;
+const related = relatedPosts(post, posts);
+---
+
+<SiteLayout
+  title={`${title} — Ronen Mars`}
+  description={description}
+  current="writing"
+  image={ogImage}
+  imageAlt={heroImageAlt}
+  type="article"
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+  noindex={draft}
+  jsonLd={jsonLd}
+  address={{ back: '/blog/', backLabel: 'Back to writing', path: `~/writing/${post.id}.hlp`, icon: 'note' }}
+>
+  <main id="main">
+    <div
+      class="read-progress"
+      role="progressbar"
+      aria-label="Reading progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      hidden
+    >
+      <div></div>
+    </div>
+    <div class="wrap art-page">
+      <nav aria-label="Breadcrumb" class="crumb">
+        <a href="/blog/"><Icon name="back" size={16} />writing/</a><span aria-current="page">{post.id}.hlp</span>
+      </nav>
+
+      <div class:list={['art-grid', showToc && 'has-toc']}>
+        <article class="paper">
+          <ArticleHeader post={post} />
+          {
+            showToc && (
+              <nav aria-labelledby="toc-title" class="toc">
+                <p class="toc-title">
+                  <span id="toc-title">In this topic</span>
+                  <span class="toc-pct" aria-hidden="true"></span>
+                </p>
+                <ol>
+                  {sections.map((h) => (
+                    <li class:list={[h.depth === 3 && 'sub']}>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )
+          }
+          <div class="prose">
+            <slot />
+          </div>
+          {
+            cta && (
+              <aside class="art-cta" aria-label="Call to action">
+                <p>{cta.text}</p>
+                <a class="btn btn-orange" href={cta.href}>
+                  {cta.label}
+                  <Icon name="external" size={14} />
+                </a>
+              </aside>
+            )
+          }
+          {
+            tags.length > 0 && (
+              <p class="art-tags">
+                <span>filed under:</span>
+                {tags.map((tag) => (
+                  <span class="chip">#{tag}</span>
+                ))}
+              </p>
+            )
+          }
+          <SeriesNavigation post={post} series={seriesPosts(post, posts)} />
+          <ArticleNavigation older={older} newer={newer} />
+        </article>
+      </div>
+
+      {
+        related.length > 0 && (
+          <section class="help art-related" aria-labelledby="related-title">
+            <h2 id="related-title" class="help-head">
+              <span>SEE ALSO</span>
+            </h2>
+            <ol class="topics" role="list">
+              {related.map((p) => (
+                <ArticleCard post={p} />
+              ))}
+            </ol>
+          </section>
+        )
+      }
+    </div>
+  </main>
+</SiteLayout>
+
+<script>
+  // Reading progress: the strip under the address bar and the "% read" in the TOC.
+  const bar = document.querySelector<HTMLElement>('.read-progress');
+  const paper = document.querySelector('.paper');
+  const pct = document.querySelector('.toc-pct');
+  if (bar && paper) {
+    const fill = bar.firstElementChild as HTMLElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const r = paper.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const v = span <= 0 ? 100 : Math.round(Math.min(1, Math.max(0, -r.top / span)) * 100);
+      fill.style.width = `${v}%`;
+      bar.setAttribute('aria-valuenow', String(v));
+      if (pct) pct.textContent = `${v}% read`;
+    };
+    const schedule = () => (frame ||= requestAnimationFrame(update));
+    bar.hidden = false;
+    update();
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+  }
+
+  // Progressive enhancement for Markdown output: a title bar with a Copy button on each
+  // code block, and a focusable scroll region around each table.
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const win = document.createElement('div');
+    win.className = 'code-win';
+    const bar = document.createElement('div');
+    bar.className = 'code-bar';
+    const lang = document.createElement('span');
+    lang.textContent = pre.dataset.language && pre.dataset.language !== 'plaintext' ? pre.dataset.language : 'code';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', `Copy ${lang.textContent} code`);
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Failed';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 2000);
+    });
+    bar.append(lang, btn);
+    pre.before(win);
+    win.append(bar, pre);
+    // A scrollable block must be reachable by keyboard.
+    pre.tabIndex = 0;
+  });
+  document.querySelectorAll('.prose table').forEach((table) => {
+    const box = document.createElement('div');
+    box.className = 'table-scroll';
+    box.tabIndex = 0;
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Table');
+    table.before(box);
+    box.append(table);
+  });
+</script>
+
+<style>
+  .read-progress {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: 8px;
+    background: var(--shelf);
+    border-top: 2px solid var(--line);
+  }
+  .read-progress[hidden] {
+    display: none;
+  }
+  .read-progress div {
+    width: 0;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, var(--orange) 0 8px, var(--shelf) 8px 10px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .read-progress div {
+      transition: width 0.1s linear;
+    }
+  }
+  .art-page {
+    padding-top: 20px;
+    padding-bottom: 72px;
+  }
+  .crumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    font: 400 15px/20px var(--mono);
+    color: var(--fg-muted);
+  }
+  .crumb span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .crumb a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--fg);
+  }
+  .paper {
+    min-width: 0;
+    padding: 24px 18px 32px;
+    background: var(--paper);
+    color: var(--surface-fg);
+    border: 2px solid var(--line);
+    box-shadow: var(--hard);
+  }
+  .paper :global(.art-head) {
+    padding-bottom: 20px;
+    border-bottom: 4px double var(--line);
+  }
+  .paper :global(.art-meta),
+  .paper :global(.art-series),
+  .paper :global(.art-by) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font: 400 14px/20px var(--mono);
+    color: var(--surface-muted);
+  }
+  .paper :global(.art-draft) {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 2px 8px;
+    background: #ffd84a;
+    color: var(--ink);
+    font: 700 13px/20px var(--mono);
+    text-transform: uppercase;
+  }
+  .paper :global(.art-series) {
+    margin-top: 10px;
+  }
+  .paper :global(.art-head h1) {
+    margin-top: 12px;
+    font: 500 var(--t2) / 1.15 var(--px);
+    color: var(--surface-fg);
+    overflow-wrap: break-word;
+  }
+  .paper :global(.art-desc) {
+    margin-top: 12px;
+    font-size: 19px;
+    line-height: 29px;
+    color: var(--surface-muted);
+  }
+  .paper :global(.art-by) {
+    margin-top: 14px;
+  }
+  .paper :global(.art-by a) {
+    color: var(--link);
+  }
+  .paper :global(.art-hero) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 20px;
+    border: 2px solid var(--line);
+  }
+  .toc {
+    margin: 24px 0 8px;
+    padding: 14px 16px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+  }
+  .toc-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .toc-pct {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .toc-title,
+  :global(.art-box-title) {
+    font: 700 13px/20px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--surface-muted);
+  }
+  .toc ol {
+    margin-top: 6px;
+    padding: 0;
+    list-style: none;
+    counter-reset: toc;
+  }
+  .toc li {
+    counter-increment: toc;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+  }
+  .toc li::before {
+    content: counter(toc);
+    font: 400 14px/44px var(--mono);
+    color: var(--surface-muted);
+  }
+  .toc li.sub {
+    counter-increment: none;
+    padding-left: 24px;
+  }
+  .toc li.sub::before {
+    content: '';
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 2px 0;
+    color: var(--link);
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .prose {
+    margin-top: 28px;
+  }
+  .art-cta {
+    display: grid;
+    gap: 14px;
+    margin-top: 40px;
+    padding: 18px 16px;
+    border: 2px solid var(--line);
+    background: var(--paper-2);
+  }
+  .art-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    font: 400 14px/20px var(--mono);
+    color: var(--surface-muted);
+  }
+  :global(.art-box) {
+    margin-top: 24px;
+    padding: 14px 16px;
+    border: 2px solid var(--line);
+  }
+  :global(.series-list) {
+    margin-top: 8px;
+    padding-left: 22px;
+  }
+  :global(.series-list li) {
+    padding: 4px 0;
+  }
+  :global(.series-list a) {
+    color: var(--link);
+  }
+  :global(.series-list [aria-current]) {
+    font-weight: 700;
+  }
+  :global(.art-pager) {
+    display: grid;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  :global(.art-pager .btn) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  :global(.art-pager .pager-newer) {
+    align-items: flex-end;
+    text-align: right;
+  }
+  :global(.pager-dir) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 400 13px/20px var(--mono);
+    text-transform: uppercase;
+  }
+  .art-related {
+    margin-top: 48px;
+  }
+  /* Below 768 px the article is full-bleed paper under the progress strip. */
+  @media (max-width: 767.98px) {
+    .art-page {
+      padding-top: 0;
+      padding-inline: 0;
+    }
+    .paper {
+      padding: 32px 22px 40px;
+      box-shadow: none;
+    }
+    .art-related {
+      margin-inline: var(--gutter);
+    }
+  }
+  @media (max-width: 480px) {
+    .paper {
+      border-inline: 0;
+    }
+  }
+  .art-related .help-head {
+    font: 700 14px/20px var(--mono);
+  }
+
+  @media (min-width: 768px) {
+    .paper {
+      padding: 36px 40px 44px;
+    }
+    .art-cta {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    :global(.art-pager) {
+      grid-template-columns: 1fr 1fr;
+    }
+    :global(.art-pager .pager-newer:only-child) {
+      grid-column: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .read-progress {
+      top: calc(56px + env(safe-area-inset-top));
+    }
+    .art-page {
+      padding-top: 32px;
+      padding-bottom: 96px;
+    }
+    .art-grid,
+    .art-related {
+      max-width: 820px;
+    }
+    .art-grid.has-toc {
+      max-width: 1120px;
+    }
+    .art-grid.has-toc .paper {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      column-gap: 56px;
+      align-content: start;
+    }
+    .art-grid.has-toc .paper > :global(*) {
+      grid-column: 1;
+    }
+    .art-grid.has-toc .toc {
+      grid-column: 2;
+      grid-row: 1 / span 20;
+      align-self: start;
+      position: sticky;
+      top: 88px;
+      margin: 0;
+    }
+    .paper {
+      padding: 48px 56px 56px;
+    }
+  }
+</style>

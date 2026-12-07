@@ -1,0 +1,36 @@
+---
+import Icon from '../Icon.astro';
+import { type Post, postUrl } from '../../lib/blog';
+
+interface Props {
+  older?: Post;
+  newer?: Post;
+}
+
+const { older, newer } = Astro.props;
+---
+
+{
+  (older || newer) && (
+    <nav aria-label="More articles" class="art-pager">
+      {older && (
+        <a href={postUrl(older)} rel="prev" class="btn pager-older">
+          <span class="pager-dir">
+            <Icon name="back" size={14} />
+            Older
+          </span>
+          <span class="pager-title">{older.data.title}</span>
+        </a>
+      )}
+      {newer && (
+        <a href={postUrl(newer)} rel="next" class="btn pager-newer">
+          <span class="pager-dir">
+            Newer
+            <Icon name="open" size={14} />
+          </span>
+          <span class="pager-title">{newer.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

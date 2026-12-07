@@ -1,0 +1,180 @@
+/* Article body on the paper surface. Markdown output only: no classes inside. */
+
+.prose {
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--surface-fg);
+  overflow-wrap: break-word;
+}
+.prose > * + * {
+  margin-top: 20px;
+}
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: 24px;
+  color: var(--surface-fg);
+}
+.prose h2 {
+  margin-top: 48px;
+  font: 500 var(--t3) / 1.2 var(--px);
+}
+.prose h3 {
+  margin-top: 36px;
+  font: 700 21px/28px var(--sans);
+}
+.prose h4 {
+  margin-top: 28px;
+  font: 700 18px/26px var(--sans);
+}
+.prose :is(h2, h3, h4) + * {
+  margin-top: 12px;
+}
+.prose a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
+}
+.prose :is(ul, ol) {
+  padding-left: 24px;
+}
+.prose li + li {
+  margin-top: 8px;
+}
+.prose ul > li::marker {
+  content: '+  ';
+  font: 700 17px var(--mono);
+  color: var(--ok-fg);
+}
+.prose ol > li::marker {
+  font: 700 16px var(--mono);
+  color: var(--surface-muted);
+}
+.prose hr {
+  border: 0;
+  border-top: 4px double var(--line);
+  margin-block: 40px;
+}
+.prose strong {
+  font-weight: 700;
+}
+
+/* Quote / note: a sunken panel with an orange rule. */
+.prose blockquote {
+  padding: 14px 16px 14px 18px;
+  background: var(--well);
+  border-left: 4px solid var(--orange);
+  box-shadow: var(--sunken);
+  color: var(--surface-fg);
+}
+.prose blockquote > * + * {
+  margin-top: 12px;
+}
+
+/* Inline code. */
+.prose :not(pre) > code {
+  padding: 1px 5px;
+  background: var(--well);
+  border: 1px solid var(--rule);
+  font: 0.88em/1 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* Code blocks. Shiki emits both themes as CSS variables (astro.config.mjs). The block
+   scrolls sideways inside itself; lines never wrap and never widen the page. */
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  font: 14px/22px var(--mono);
+  tab-size: 2;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.prose pre code {
+  display: block;
+  min-width: max-content;
+  font: inherit;
+}
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+:root[data-theme='terminal'] .astro-code,
+:root[data-theme='terminal'] .astro-code span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+/* Added by the article script: a title bar with the language and a Copy button. */
+.code-win {
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 var(--card-drop);
+}
+.code-win pre {
+  margin: 0;
+  border: 0;
+}
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 0 12px;
+  background: var(--title-bg);
+  color: var(--title-fg);
+  font: 400 13px/20px var(--mono);
+}
+.code-bar .btn {
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* Tables scroll inside a focusable region (wrapped by the article script). */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 2px solid var(--line);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 24px;
+}
+.prose :is(th, td) {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+.prose th {
+  background: var(--chrome);
+  color: var(--chrome-fg);
+  font: 700 13px/20px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Images and figures. */
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 2px solid var(--line);
+}
+.prose figcaption {
+  margin-top: 8px;
+  font: 400 14px/20px var(--mono);
+  color: var(--surface-muted);
+}

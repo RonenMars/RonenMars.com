@@ -1,0 +1,239 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ProjectCard from '../../components/projects/ProjectCard.astro';
+import ProjectArt from '../../components/projects/ProjectArt.astro';
+import Icon from '../../components/Icon.astro';
+import { projects, projectUrl } from '../../data/projects.js';
+
+const kinds = [...new Set(projects.map((p) => p.kind))];
+const [featured] = projects;
+const disk = (i: number) => `DISK ${i + 1} OF ${projects.length}`;
+---
+
+<SiteLayout
+  title="Projects — Ronen Mars"
+  description="Projects by Ronen Mars, including Threadbase, one-more-highlight, Gitty and the AutoKitteh web platform, each with a case study."
+  current="projects"
+  address={{ back: '/', backLabel: 'Back to home', path: '~/projects', icon: 'projects' }}
+>
+  <main id="main" class="library">
+    <header class="wrap lib-head">
+      <div class="lib-title">
+        <p class="sec-meta">~/projects · {projects.length} items</p>
+        <h1 class="sec-title t1">Projects</h1>
+        <p class="sec-lede">Things I built and shipped, newest first. Each one opens a case study.</p>
+      </div>
+      {
+        kinds.length > 1 && (
+          <div class="lib-filters" role="group" aria-label="Filter projects" hidden>
+            <button class="btn" type="button" aria-pressed="true" data-filter="">
+              All ({projects.length})
+            </button>
+            {kinds.map((k) => (
+              <button class="btn" type="button" aria-pressed="false" data-filter={k}>
+                {k}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </header>
+    <div class="checker lib-checker" aria-hidden="true"></div>
+    <div class="shelf lib-shelf">
+      <div class="wrap">
+        <div class="lib-featured" data-kind={featured.kind}>
+          <ProjectCard project={featured} level={2} disk={disk(0)} badge="Featured" />
+        </div>
+        <div class="lib-more sec-inline">
+          <h2 class="sec-title">More in projects/</h2>
+          <p class="sec-meta">newest first</p>
+        </div>
+        <ul class="lcards" role="list">
+          {
+            projects.map((p, i) => (
+              <li class:list={[i === 0 && 'is-featured']} data-kind={p.kind}>
+                <a class="lcard" href={projectUrl(p)}>
+                  <ProjectArt art={p.art} disk={disk(i)} name={p.name} />
+                  <div class="lc-body">
+                    <h2 class="lc-name">{p.name}</h2>
+                    <span class="lc-meta">
+                      {p.year} · {p.kind}
+                      <Icon name="open" size={16} />
+                    </span>
+                    <span class="lc-desc">{p.summary}</span>
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="lib-status" role="status">{projects.length} items · newest first</p>
+      </div>
+    </div>
+  </main>
+</SiteLayout>
+
+<script>
+  // Filter chips: show only the projects of one kind. The chips stay hidden without script.
+  const group = document.querySelector<HTMLElement>('.lib-filters');
+  const status = document.querySelector('.lib-status');
+  const more = document.querySelector<HTMLElement>('.lib-more');
+  const items = [...document.querySelectorAll<HTMLElement>('.library [data-kind]')];
+  const total = document.querySelectorAll('.lcards li').length;
+  if (group && status && more) {
+    group.hidden = false;
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      const kind = btn.dataset.filter;
+      group.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      items.forEach((el) => (el.hidden = !!kind && el.dataset.kind !== kind));
+      more.hidden = !document.querySelector('.lcards li:not(.is-featured):not([hidden])');
+      const shown = document.querySelectorAll('.lcards li:not([hidden])').length;
+      status.textContent = kind ? `${shown} of ${total} items · ${kind}` : `${total} items · newest first`;
+    });
+  }
+</script>
+
+<style>
+  .lib-head {
+    padding-top: 10px;
+    padding-bottom: 36px;
+  }
+  .lib-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .lib-filters .btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .lib-filters[hidden],
+  .library [hidden] {
+    display: none;
+  }
+  .lib-shelf {
+    padding: 36px 0 44px;
+  }
+  .lib-featured :global(.pcard) {
+    --drop: 6px;
+  }
+  .lib-more {
+    margin-top: 48px;
+  }
+  .lib-more .sec-title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .lcards {
+    display: grid;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .lcards .is-featured {
+    display: none;
+  }
+  .lcard {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--paper);
+    color: var(--surface-fg);
+    border: 2px solid var(--line);
+    box-shadow: 6px 6px 0 var(--card-drop);
+    text-decoration: none;
+  }
+  .lcard:hover .lc-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .lc-body {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 16px;
+  }
+  .lc-name {
+    font: 500 24px/28px var(--px);
+  }
+  .lc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+    font: 500 14px/22px var(--mono);
+    color: var(--surface-muted);
+  }
+  .lc-desc {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 27px;
+  }
+  .lib-status {
+    margin-top: 32px;
+    padding: 6px 10px;
+    background: var(--chrome);
+    color: var(--chrome-fg);
+    box-shadow: var(--chrome-sunken);
+    font: 400 14px/20px var(--mono);
+  }
+  @media (min-width: 768px) {
+    .lcards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .library {
+      min-height: 100dvh;
+      padding: 64px 0 72px;
+      background: var(--grid), var(--shelf);
+    }
+    .lib-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 24px 32px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .lib-title {
+      flex: 1 1 380px;
+      min-width: 0;
+    }
+    .lib-filters {
+      gap: 6px;
+      margin-top: 0;
+    }
+    .lib-filters .btn {
+      padding: 0 16px;
+      font-size: 15px;
+    }
+    .lib-checker,
+    .lib-featured,
+    .lib-more {
+      display: none;
+    }
+    .lib-shelf {
+      padding: 0;
+      background: none;
+    }
+    .lcards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 36px clamp(20px, 2.4vw, 36px);
+      margin-top: 40px;
+    }
+    .lcards .is-featured:not([hidden]) {
+      display: block;
+    }
+    .lc-body {
+      padding: 16px 18px 20px;
+    }
+    .lc-name {
+      font-size: 28px;
+      line-height: 32px;
+    }
+  }
+</style>

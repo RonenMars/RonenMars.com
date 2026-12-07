@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import { type Post, readingMinutes, formatDate } from '../../lib/blog';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, author, series, seriesOrder, heroImage, heroImageAlt, draft } =
+  post.data;
+---
+
+<header class="art-head">
+  <p class="art-meta">
+    <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes(post.body)} min read</span>
+    {
+      updatedDate && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>
+            Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+          </span>
+        </>
+      )
+    }
+  </p>
+  {draft && <p class="art-draft">Draft · not published</p>}
+  {series && <p class="art-series">Series · {series}{seriesOrder && ` · part ${seriesOrder}`}</p>}
+  <h1>{title}</h1>
+  <p class="art-desc">{description}</p>
+  <p class="art-by">By <a href="/#about">{author}</a></p>
+  {
+    heroImage && (
+      <Image
+        src={heroImage}
+        alt={heroImageAlt ?? ''}
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 1024px) 760px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="art-hero"
+      />
+    )
+  }
+</header>

@@ -1,0 +1,40 @@
+---
+import Icon from '../Icon.astro';
+import { talks } from '../../data/cv.js';
+---
+
+<section id="beyond" class="beyond" aria-labelledby="beyond-title">
+  <div class="sec-inline">
+    <h2 id="beyond-title" class="sec-title t3">Beyond the code</h2>
+    <p class="sec-meta">07 · beyond/</p>
+  </div>
+  <p class="sec-lede">Talks I've given.</p>
+  <div class="window mm-win">
+    <ul class="mm-screen" role="list">
+      {
+        talks.map((t) => (
+          <li>
+            <a class="talk" href={t.href}>
+              <span class="talk-thumb">
+                <img
+                  src={`https://img.youtube.com/vi/${t.videoId}/hqdefault.jpg`}
+                  alt=""
+                  width="480"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="talk-play" aria-hidden="true">
+                  <Icon name="play" size={18} />
+                </span>
+              </span>
+              <span class="talk-title">{t.label}</span>
+              <span class="sr-only">(video on YouTube)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mm-status"><span>{talks.length} talks</span><span>plays on YouTube</span></p>
+  </div>
+</section>

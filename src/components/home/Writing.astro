@@ -1,0 +1,58 @@
+---
+import Icon from '../Icon.astro';
+import '../../styles/writing.css';
+
+export interface Topic {
+  title: string;
+  description: string;
+  href: string;
+  meta: string;
+  external?: boolean;
+  draft?: boolean;
+}
+interface Props {
+  topics: Topic[];
+  /** Published + external topic count, for the "Browse all" button. */
+  total: number;
+}
+const { topics, total } = Astro.props;
+---
+
+<section id="writing" class="writing" aria-labelledby="writing-title">
+  <div class="wrap">
+    <p class="sec-meta">05 · writing/</p>
+    <h2 id="writing-title" class="sec-title">Writing</h2>
+    <div class="help">
+      <div class="help-head"><span><Icon name="writing" size={20} />HELP TOPICS</span><span>latest {topics.length}</span></div>
+      <ol class="topics" role="list">
+        {
+          topics.map((t, i) => (
+            <li class:list={['topic', i === 0 && 'first']}>
+              <p class="t-meta">
+                {t.meta}
+                {t.draft && <span class="draft"> · DRAFT</span>}
+              </p>
+              <h3>
+                <a href={t.href}>
+                  {t.title}
+                  {t.external && (
+                    <>
+                      <Icon name="external" size={14} class="ext" />
+                      <span class="sr-only">(on Medium)</span>
+                    </>
+                  )}
+                </a>
+              </h3>
+              <p class="t-desc">{t.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="help-foot">
+        <a class="btn btn-block" href="/blog/"
+          >Browse all {total} {total === 1 ? 'topic' : 'topics'}<Icon name="open" size={14} /></a
+        >
+      </div>
+    </div>
+  </div>
+</section>

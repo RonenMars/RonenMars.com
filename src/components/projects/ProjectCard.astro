@@ -1,0 +1,58 @@
+---
+import ProjectArt from './ProjectArt.astro';
+import Icon from '../Icon.astro';
+import { projectUrl } from '../../data/projects.js';
+import '../../styles/projects.css';
+
+interface Props {
+  project: (typeof import('../../data/projects.js'))['projects'][number];
+  disk?: string;
+  level?: 2 | 3;
+  /** A label above the kind line, such as "Featured". */
+  badge?: string;
+}
+const { project: p, disk, level = 3, badge } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<article class="pcard">
+  <ProjectArt art={p.art} disk={disk} name={p.name} />
+  <div class="pbody">
+    {badge && <p class="pbadge">{badge}</p>}
+    <p class="pkind">{p.kind} · {p.year}</p>
+    <Heading class="pname">{p.name}</Heading>
+    <p class="pdesc">{p.summary}</p>
+    <ul class="hl" role="list">
+      {
+        p.highlights.map((h) => (
+          <li>
+            <b aria-hidden="true">+</b>
+            {h}
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="chips" aria-label="Tech">
+      {p.tech.map((t) => <li class="chip">{t}</li>)}
+    </ul>
+    <div class="pbtns">
+      <a class="btn btn-orange btn-block pcase" href={projectUrl(p)}>
+        Read the case study<span class="sr-only">: {p.name}</span>
+        <Icon name="open" size={14} />
+      </a>
+      {
+        p.links.length > 0 && (
+          <div class="prow">
+            {p.links.map((l) => (
+              <a class="btn" href={l.href}>
+                {l.label}
+                <span class="sr-only">: {p.name}</span>
+                <Icon name="external" size={14} />
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</article>

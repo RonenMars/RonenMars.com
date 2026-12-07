@@ -1,0 +1,47 @@
+---
+import Icon, { type IconName } from '../Icon.astro';
+import { contact } from '../../data/cv.js';
+import { resume } from '../../data/nav.js';
+
+const rows: { icon: IconName; title: string; sub: string; href: string; primary?: boolean; download?: boolean }[] = [
+  { icon: 'contact', title: 'Email', sub: contact.email, href: `mailto:${contact.email}`, primary: true },
+  { icon: 'linkedin', title: 'LinkedIn', sub: contact.linkedin, href: `https://${contact.linkedin}` },
+  { icon: 'source', title: 'GitHub', sub: contact.github, href: `https://${contact.github}` },
+  { icon: 'phone', title: 'Phone', sub: contact.phone, href: `tel:${contact.phoneHref}` },
+  { icon: 'resume', title: resume.label, sub: 'PDF', href: resume.href, download: true },
+];
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="sec-inline">
+    <h2 id="contact-title" class="sec-title t3">Say hello</h2>
+    <p class="sec-meta">08 · contact.bat</p>
+  </div>
+  <div class="msg">
+    <span class="msg-pic"><Icon name="portrait" size={48} /></span>
+    <div class="bubble">
+      <p class="bubble-from">ronen</p>
+      <p>Email is the fastest way to reach me. LinkedIn and GitHub work too.</p>
+    </div>
+  </div>
+  <ul class="links" role="list">
+    {
+      rows.map((r) => (
+        <li>
+          <a
+            class:list={['btn', 'link-row', r.primary && 'btn-orange']}
+            href={r.href}
+            download={r.download || undefined}
+          >
+            <Icon name={r.icon} size={26} />
+            <span class="lr-text">
+              <span class="lr-title">{r.title}</span>
+              <span class="lr-sub">{r.sub}</span>
+            </span>
+            <Icon name="open" size={14} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

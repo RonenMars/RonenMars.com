@@ -1,0 +1,63 @@
+---
+import Icon from '../Icon.astro';
+import { contact, summary, jobs, education, offHours } from '../../data/cv.js';
+
+const now = jobs[0];
+const rows = [
+  ['based_in', contact.location],
+  ['uptime', '9+ years in software'],
+  ['focus', 'Frontend architecture, design systems'],
+  ['now', `${now.company} · since ${now.dates.split(' — ')[0]}`],
+  ['education', `${education.degree}, ${education.school} · ${education.dates}`],
+];
+---
+
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="wrap about-grid">
+    <div class="about-copy">
+      <p class="sec-meta">01 · about.exe</p>
+      <h2 id="about-title" class="sec-title">About me</h2>
+      {summary.map((p) => <p class="about-p">{p}</p>)}
+    </div>
+    <div class="window about-win">
+      <div class="titlebar">
+        <Icon name="about" size={20} class="desk-only" /><span class="desk-only">System Properties</span><span
+          class="term-only"><span class="prompt" aria-hidden="true">$</span> whoami --verbose</span
+        ><span class="tb-meta">General</span>
+      </div>
+      <div class="win-body">
+        <div class="reg">
+          <span class="reg-pic"><Icon name="portrait" size={48} /></span>
+          <div>
+            <p class="reg-k">Registered to</p>
+            <p class="reg-name">{contact.name}</p>
+            <p class="reg-role">Senior Software Engineer</p>
+          </div>
+        </div>
+        <p class="status"><span class="led" aria-hidden="true"></span>Now at {now.company}</p>
+        <dl class="props">
+          {
+            rows.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        {
+          offHours.length > 0 && (
+            <div class="off-hours">
+              <p id="off-hours">off-hours</p>
+              <ul class="chips" aria-labelledby="off-hours">
+                {offHours.map((t) => (
+                  <li class="chip">{t}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>

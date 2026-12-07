@@ -1,0 +1,93 @@
+/* Help-topics box: the home Writing section, the blog index and related articles. */
+
+.help {
+  margin-top: 24px;
+  background: var(--paper);
+  color: var(--surface-fg);
+  border: 2px solid var(--line);
+  box-shadow: var(--hard);
+}
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 16px;
+  padding: 14px 0 12px;
+  border-bottom: 4px double var(--line);
+  font: 700 14px/20px var(--mono);
+}
+.help-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.help-head span + span {
+  font-weight: 400;
+  color: var(--surface-muted);
+}
+.topics {
+  margin: 0;
+}
+.topic {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+.topic.first {
+  padding: 18px 16px 20px;
+  border-top: 0;
+}
+.t-meta {
+  font: 400 14px/20px var(--mono);
+  color: var(--surface-muted);
+}
+.t-meta .draft {
+  color: #8a4b00;
+  font-weight: 700;
+}
+:root[data-theme='terminal'] .t-meta .draft {
+  color: #ffb454;
+}
+.topic :is(h2, h3) {
+  margin-top: 6px;
+  font: 700 20px/27px var(--sans);
+}
+.topic.first :is(h2, h3) {
+  font-size: 25px;
+  line-height: 31px;
+}
+.topic :is(h2, h3) a {
+  color: var(--link);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.topic :is(h2, h3) a:hover {
+  color: var(--link-hover);
+}
+.topic .ext {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -1px;
+}
+.t-desc {
+  margin-top: 6px;
+  color: var(--surface-muted);
+}
+.help-foot {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .topic {
+    padding: 22px 28px;
+  }
+}
+.t-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+  font: 400 14px/20px var(--mono);
+  color: var(--surface-muted);
+}

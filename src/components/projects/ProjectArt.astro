@@ -1,0 +1,32 @@
+---
+import Icon, { type IconName } from '../Icon.astro';
+import '../../styles/projects.css';
+
+// Illustrative preview, not a screenshot: an abstract window drawn in the project's
+// colour, labelled as an illustration so nobody mistakes it for the product UI.
+interface Props {
+  art: { color: string; icon: IconName };
+  disk?: string;
+  name: string;
+}
+const { art, disk, name } = Astro.props;
+---
+
+<figure class="art" style={`--art:${art.color}`}>
+  {
+    disk && (
+      <span class="art-disk">
+        <Icon name="disk" size={14} />
+        {disk}
+      </span>
+    )
+  }
+  <div class="art-screen" aria-hidden="true">
+    <div class="art-bar"><i></i><i></i><i></i></div>
+    <div class="art-pane">
+      <Icon name={art.icon} size={64} />
+      <span class="art-lines"><i></i><i></i><i></i></span>
+    </div>
+  </div>
+  <figcaption class="art-label">Illustration · not a screenshot of {name}</figcaption>
+</figure>

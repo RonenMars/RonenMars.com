@@ -1,0 +1,69 @@
+---
+// Pixel icons from the MARS/OS design (16×16 grid). Decorative: always aria-hidden,
+// so the surrounding link or button carries the accessible name.
+const icons = {
+  start:
+    '<path d="M5 1h6v1h2v2h1v1h1v6h-1v1h-1v2h-2v1H5v-1H3v-2H2v-1H1V5h1V4h1V2h2z" fill="#FF6A1F"/><path d="M5 4h3v2H5zM10 8h3v2h-3zM4 10h2v2H4z" fill="#B8430A"/>',
+  about:
+    '<rect x="1.5" y="2.5" width="13" height="9" fill="#C9CCD1" stroke="#14161C"/><rect x="3.5" y="4.5" width="9" height="5" fill="#5BD6FF" stroke="#14161C"/><path d="M8 11.5v2M4.5 13.5h7" fill="none" stroke="#14161C"/>',
+  career:
+    '<path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#14161C"/><path d="M9.5 1.5v3h3M5.5 8.5h5M5.5 10.5h5M5.5 12.5h3" fill="none" stroke="#14161C"/>',
+  stack:
+    '<rect x="4.5" y="4.5" width="7" height="7" fill="#FF6A1F" stroke="#14161C"/><path d="M6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14M2 6.5h2.5M2 9.5h2.5M11.5 6.5H14M11.5 9.5H14" fill="none" stroke="#14161C"/>',
+  projects: '<path d="M1.5 4.5h5l1.5 2h6.5v7h-13z" fill="#F2C230" stroke="#14161C"/>',
+  writing:
+    '<path d="M1.5 3.5H7l1 1 1-1h5.5v9H9l-1 1-1-1H1.5z" fill="#fff" stroke="#14161C"/><path d="M8 4.5v8" stroke="#14161C"/>',
+  source:
+    '<path d="M4.5 4v8M4.5 9.5H9a2.5 2.5 0 0 0 2.5-2.5V6" fill="none" stroke="#14161C"/><rect x="2.5" y="1.5" width="4" height="4" fill="#5CF29B" stroke="#14161C"/><rect x="2.5" y="10.5" width="4" height="4" fill="#fff" stroke="#14161C"/><rect x="9.5" y="2.5" width="4" height="4" fill="#FF6A1F" stroke="#14161C"/>',
+  beyond:
+    '<circle cx="8" cy="8" r="6.5" fill="#E4E6EA" stroke="#14161C"/><circle cx="8" cy="8" r="2" fill="#5BD6FF" stroke="#14161C"/>',
+  contact:
+    '<rect x="1.5" y="3.5" width="13" height="9" fill="#fff" stroke="#14161C"/><path d="M1.5 3.5l6.5 5 6.5-5" fill="none" stroke="#14161C"/>',
+  home: '<path d="M3.5 7.5v6h9v-6L8 3z" fill="#fff" stroke="#14161C"/><path d="M1.5 8.5 8 2.5l6.5 6" fill="none" stroke="#14161C"/>',
+  terminal:
+    '<rect x="1.5" y="2.5" width="13" height="11" fill="#0B0E14" stroke="#14161C"/><path d="M4 6l2 2-2 2M8 10.5h3" fill="none" stroke="#5CF29B"/>',
+  disk: '<path d="M2.5 2.5h9l2 2v9h-11z" fill="#0F1A5E" stroke="#14161C"/><rect x="5" y="3" width="5" height="3" fill="#fff"/><rect x="4.5" y="9" width="7" height="4.5" fill="#fff"/>',
+  linkedin:
+    '<rect x="1.5" y="1.5" width="13" height="13" fill="#2340C4" stroke="#14161C"/><path d="M4 7v5M4 4.5v1M7 12V7M7 9a2 2 0 0 1 4 0v3" fill="none" stroke="#fff" stroke-width="1.5"/>',
+  moon: '<path d="M10 2.5a6 6 0 1 0 3.5 9A5 5 0 0 1 10 2.5z" fill="#F2C230" stroke="#14161C"/>',
+  sun: '<rect x="5.5" y="5.5" width="5" height="5" fill="#FFB454" stroke="#FFB454"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15M3 3l1.5 1.5M11.5 11.5 13 13M13 3l-1.5 1.5M4.5 11.5 3 13" fill="none" stroke="#FFB454"/>',
+  play: '<path d="M4 2l9 6-9 6z" fill="currentColor"/>',
+  note: '<path d="M8 1.5 14.5 13.5h-13z" fill="#F2C230" stroke="#14161C"/><path d="M8 6v4M8 11.5v1" stroke="#14161C"/>',
+  installed:
+    '<rect x="1.5" y="1.5" width="13" height="13" fill="#fff" stroke="#14161C"/><path d="M4 8l2.5 2.5L12 5" fill="none" stroke="#0B6B36" stroke-width="2"/>',
+  portrait:
+    '<rect width="16" height="16" fill="#5BD6FF"/><path d="M6 3h4v1h1v4h-1v1H6V8H5V4h1z" fill="#F7F6F1"/><path d="M6 2h3v1h2v2h-1V4H6v1H5V3h1z" fill="#14161C"/><path d="M5 2h2v2H6v1H5zM6.5 1.25h1v.75h-1z" fill="#2F5BFF"/><path d="M5 6h1v1H5zM10 6h1v1h-1zM5 7h6v1H5zM6 8h1v1H6zM9 8h1v1H9zM6 9h4v1H6z" fill="#14161C"/><path d="M7 8h2v1H7z" fill="#E0907E"/><path d="M2 16v-3h1v-1h2v-1h1v-1h4v1h1v1h2v1h1v3z" fill="#0F1A5E"/>',
+  phone:
+    '<rect x="4.5" y="1.5" width="7" height="13" fill="#fff" stroke="#14161C"/><path d="M6.5 3.5h3M7 12.5h2" stroke="#14161C"/>',
+  resume:
+    '<path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#14161C"/><path d="M9.5 1.5v3h3M8 6.5v5M5.5 9.5 8 12l2.5-2.5" fill="none" stroke="#14161C"/>',
+  rss: '<rect x="1.5" y="1.5" width="13" height="13" fill="#FF6A1F" stroke="#14161C"/><path d="M4 4.5a7.5 7.5 0 0 1 7.5 7.5M4 7.5A4.5 4.5 0 0 1 8.5 12" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="4" y="10.5" width="1.5" height="1.5" fill="#fff"/>',
+  open: '<path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  back: '<path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  top: '<path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  down: '<path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  external:
+    '<path d="M9 2.5h4.5V7M13.5 2.5 7 9M11.5 9.5v4h-9v-9h4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 20, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['px-icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icons[name]}
+/>

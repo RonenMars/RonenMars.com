@@ -1,0 +1,54 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import FeaturedProjects from '../components/home/FeaturedProjects.astro';
+import About from '../components/home/About.astro';
+import Experience from '../components/home/Experience.astro';
+import Stack from '../components/home/Stack.astro';
+import Writing, { type Topic } from '../components/home/Writing.astro';
+import Source from '../components/home/Source.astro';
+import Beyond from '../components/home/Beyond.astro';
+import Contact from '../components/home/Contact.astro';
+import { contact, identity, writing } from '../data/cv.js';
+import { getPosts, postUrl, formatDate, readingMinutes } from '../lib/blog';
+import '../styles/home.css';
+
+const posts = await getPosts();
+const topics: Topic[] = [
+  ...posts.map((post) => ({
+    title: post.data.title,
+    description: post.data.description,
+    href: postUrl(post),
+    meta: `${formatDate(post.data.pubDate)} · ${readingMinutes(post.body)} min read`,
+    draft: post.data.draft,
+  })),
+  { title: writing.title, description: writing.description, href: writing.href, meta: 'Medium · BigPanda Engineering', external: true },
+];
+
+const description = `${contact.name}, Senior Software Engineer. ${identity.tagline}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: contact.name,
+  url: 'https://www.ronenmars.com/',
+  jobTitle: 'Senior Software Engineer',
+  address: { '@type': 'PostalAddress', addressLocality: 'Rishon LeZion', addressCountry: 'IL' },
+  sameAs: [`https://${contact.github}`, `https://${contact.linkedin}`],
+};
+---
+
+<SiteLayout title="Ronen Mars — Senior Software Engineer" description={description} jsonLd={jsonLd} current="home">
+  <main id="main">
+    <Hero />
+    <About />
+    <Experience />
+    <Stack />
+    <FeaturedProjects />
+    <Writing topics={topics.slice(0, 3)} total={topics.filter((t) => !t.draft).length} />
+    <Source />
+    <div class="wrap duo">
+      <Beyond />
+      <Contact />
+    </div>
+  </main>
+</SiteLayout>

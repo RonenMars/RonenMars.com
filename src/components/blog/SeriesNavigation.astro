@@ -1,0 +1,30 @@
+---
+import { type Post, postUrl } from '../../lib/blog';
+
+interface Props {
+  post: Post;
+  /** Published posts of the same series, in series order. */
+  series: Post[];
+}
+
+const { post, series } = Astro.props;
+---
+
+{
+  series.length > 1 && (
+    <nav aria-label={`Series: ${post.data.series}`} class="art-box">
+      <p class="art-box-title">Series · {post.data.series}</p>
+      <ol class="series-list">
+        {series.map((p) => (
+          <li>
+            {p.id === post.id ? (
+              <span aria-current="page">{p.data.title}</span>
+            ) : (
+              <a href={postUrl(p)}>{p.data.title}</a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

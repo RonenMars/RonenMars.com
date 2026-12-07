@@ -1,0 +1,14 @@
+---
+// Vercel Web Analytics: cookieless, aggregate page views and referrers.
+// Off unless ENABLE_VERCEL_ANALYTICS=true on a production build, so previews and local
+// builds never load it. To disable, unset the variable (or delete this component's use
+// in SiteLayout.astro). Web Analytics must also be enabled for the project in the Vercel
+// dashboard, or the script request 404s.
+// Custom events (e.g. outbound clicks) need a Pro plan and are not wired up.
+import VercelAnalytics from '@vercel/analytics/astro';
+
+const enabled =
+  import.meta.env.ENABLE_VERCEL_ANALYTICS === 'true' && import.meta.env.VERCEL_ENV === 'production';
+---
+
+{enabled && <VercelAnalytics />}

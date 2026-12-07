@@ -1,0 +1,89 @@
+# ronenmars.com
+
+Personal site and blog of Ronen Mars, served by Vercel at https://www.ronenmars.com.
+
+Astro builds static HTML with no hydrated islands. The design is MARS/OS, a retro desktop: Astro components under `src/components/` styled with plain CSS (`src/styles/`), with homepage content from `src/data/cv.js` and project case studies from `src/data/projects.js`. The Start and More menus, the theme toggle and the article Copy buttons are one small bundled script each. Articles are Markdown or MDX in a content collection.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies (Node 22.23.4 or later, per Astro 7) |
+| `npm run dev` | Dev server at http://localhost:4321, drafts included |
+| `npm run build` | Production build into `dist/`, drafts excluded |
+| `npm run preview` | Serve `dist/` locally |
+| `npm run check` | Type-check `.astro`, `.ts` and JSDoc-typed `.jsx` (`astro check`) |
+| `npm run lint` | Lint JS, JSX and TS with oxlint (it does not read `.astro` files) |
+| `npm run new-post -- <slug> "Title"` | Create `src/content/blog/<slug>/index.md` as a draft with valid frontmatter |
+
+## Routes
+
+| Route | Source |
+|---|---|
+| `/` | `src/pages/index.astro` |
+| `/projects/` | `src/pages/projects/index.astro` |
+| `/projects/<slug>/` | `src/pages/projects/[slug].astro`, from `src/data/projects.js` |
+| `/blog/` | `src/pages/blog/index.astro` |
+| `/blog/<slug>/` | `src/pages/blog/[slug].astro` and `src/layouts/BlogLayout.astro` |
+| `/blog/rss.xml` | `src/pages/blog/rss.xml.js` |
+| `/sitemap.xml` | `src/pages/sitemap.xml.js` |
+| `/robots.txt` | `public/robots.txt` |
+
+URLs end in a slash. `vercel.json` sets `trailingSlash: true`, so `/blog` redirects to `/blog/`.
+
+## Writing an article
+
+```sh
+npm run new-post -- my-article "My article title"
+npm run dev   # open http://localhost:4321/blog/my-article/
+```
+
+Each article is a folder: `src/content/blog/<slug>/index.md` (or `index.mdx`). The folder name is the slug and the URL. Images live in the same folder and are referenced relatively (`./diagram.png`); Astro optimizes them and sets their dimensions.
+
+Frontmatter (the schema is `src/content.config.ts`, and a build fails on an invalid field):
+
+| Field | Required | Notes |
+|---|---|---|
+| `title` | yes | |
+| `description` | yes | One or two sentences, used for search results, social previews and cards |
+| `pubDate` | yes | `YYYY-MM-DD` |
+| `updatedDate` | no | Shown as "Updated" when set |
+| `draft` | no | Defaults to `true`; see Drafts |
+| `tags` | no | List of strings |
+| `series`, `seriesOrder` | no | Posts sharing a `series` get series navigation, ordered by `seriesOrder` |
+| `heroImage`, `heroImageAlt` | no | A relative image path; also used as the social preview image |
+| `toc` | no | Table of contents from the `##` and `###` headings. Unset: shown when the article has three or more `##` sections. `true` or `false` forces it |
+| `cta` | no | `{ text, label, href }`, a call to action at the end of the article |
+| `author` | no | Defaults to `Ronen Mars` |
+
+## Drafts
+
+A post is a draft until its frontmatter says `draft: false`.
+
+- `npm run dev` shows drafts, marked DRAFT.
+- A production build (`VERCEL_ENV=production`) never includes drafts.
+- A Vercel preview build includes drafts only when the Preview environment has `SHOW_DRAFTS=true`. A draft page carries `noindex, nofollow`.
+- The sitemap and the RSS feed never list drafts, on any build.
+- To check drafts in a local production-like build: `SHOW_DRAFTS=true npm run build && npm run preview`.
+
+## Publishing an article
+
+1. In the article's frontmatter, set `draft: false` and `pubDate` to the publication date.
+2. Run `npm run check`, `npm run lint` and `npm run build`. Confirm `dist/blog/<slug>/index.html` exists and that the article appears in `dist/sitemap.xml` and `dist/blog/rss.xml`.
+3. Commit on a branch and push it. Open the Vercel preview and read the article on a phone-width and a desktop window.
+4. Merge into `main`. Vercel deploys production from `main`.
+5. Open https://www.ronenmars.com/blog/<slug>/ and check the canonical URL, the social preview image and `https://www.ronenmars.com/blog/rss.xml`.
+
+To correct a published article, edit it and set `updatedDate`.
+
+## Analytics
+
+Vercel Web Analytics (cookieless, aggregate page views and referrers) is wired in `src/components/Analytics.astro` and off by default. It loads only on a production build with `ENABLE_VERCEL_ANALYTICS=true`.
+
+To turn it on:
+
+1. Enable Web Analytics for the project in the Vercel dashboard.
+2. Add `ENABLE_VERCEL_ANALYTICS=true` to the Production environment variables.
+3. Redeploy production.
+
+To turn it off, remove the variable and redeploy. Custom events, such as counting outbound clicks, need a Vercel Pro plan and are not wired up.

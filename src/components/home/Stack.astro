@@ -1,0 +1,39 @@
+---
+import Icon from '../Icon.astro';
+import { stack } from '../../data/cv.js';
+
+const dir = (label: string) => `${label.toLowerCase().replace(/[^a-z]+/g, '-')}/`;
+const installed = stack.filter((g) => !g.muted);
+const total = installed.reduce((n, g) => n + g.items.length, 0);
+---
+
+<section id="stack" class="stack" aria-labelledby="stack-title">
+  <div class="wrap">
+    <p class="sec-meta">03 · skills.dll</p>
+    <h2 id="stack-title" class="sec-title">Tech stack</h2>
+    <div class="window pk-win">
+      <div class="pk-head" aria-hidden="true"><span>Package</span><span>Installed</span></div>
+      <ul class="pkgs" role="list">
+        {
+          stack.map((g) => (
+            <li class:list={[g.muted && 'muted']}>
+              <p class="pk-name">
+                {g.muted ? (
+                  <span class="pk-x" aria-hidden="true">
+                    ×
+                  </span>
+                ) : (
+                  <Icon name="installed" size={18} />
+                )}
+                <span>{dir(g.label)}</span>
+                <span class="pk-n">{g.muted ? 'previously' : `${g.items.length} items`}</span>
+              </p>
+              <p class="pk-items">{g.items.join(' · ')}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="pk-status">{total} packages installed · no percentages were harmed</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,57 @@
+---
+import Icon from '../Icon.astro';
+import { destinations, bottomBar, resume } from '../../data/nav.js';
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const bar = bottomBar.map((id) => destinations.find((d) => d.id === id)!);
+---
+
+<nav class="bottombar" aria-label="Quick">
+  <button class="btn start-btn" type="button" popovertarget="start-menu" aria-expanded="false">
+    <Icon name="start" size={20} /><span class="start-label">Start</span>
+  </button>
+  {
+    bar.map((d) => (
+      <a class="bb-item" href={d.href} aria-current={d.id === current ? 'page' : undefined}>
+        <Icon name={d.icon} size={20} />
+        {d.bar ?? d.short ?? d.label}
+      </a>
+    ))
+  }
+</nav>
+<div id="start-menu" class="startmenu" popover>
+  <div class="band" aria-hidden="true"><span>MARS/OS <b>26.11</b></span></div>
+  <nav class="items" aria-label="Start menu">
+    <ul>
+      {
+        destinations
+          .filter((d) => d.id !== 'home')
+          .map((d) => (
+          <li>
+            <a class="sm-item" href={d.href} aria-current={d.id === current ? 'page' : undefined}>
+              <Icon name={d.icon} size={28} />
+              {d.label}
+              <span class="file" aria-hidden="true">
+                {d.file}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="sm-sep" role="presentation"></div>
+    <button class="sm-item" type="button" role="switch" aria-checked="false" data-theme-toggle>
+      <Icon name="terminal" size={28} />
+      Terminal theme
+      <span class="switch-track" aria-hidden="true"></span>
+    </button>
+    <a class="sm-item" href={resume.href} download>
+      <Icon name="resume" size={28} />
+      {resume.label}
+      <span class="file" aria-hidden="true">.pdf</span>
+    </a>
+  </nav>
+</div>
