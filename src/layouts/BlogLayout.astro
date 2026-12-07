@@ -54,7 +54,6 @@ const related = relatedPosts(post, posts);
   modifiedTime={updatedDate}
   noindex={draft}
   jsonLd={jsonLd}
-  address={{ back: '/blog/', backLabel: 'Back to writing', path: `~/writing/${post.id}.hlp`, icon: 'note' }}
 >
   <main id="main">
     <div
@@ -141,7 +140,7 @@ const related = relatedPosts(post, posts);
 </SiteLayout>
 
 <script>
-  // Reading progress: the strip under the address bar and the "% read" in the TOC.
+  // Reading progress: the strip at the top of the article and the "% read" in the TOC.
   const bar = document.querySelector<HTMLElement>('.read-progress');
   const paper = document.querySelector('.paper');
   const pct = document.querySelector('.toc-pct');
@@ -466,9 +465,6 @@ const related = relatedPosts(post, posts);
     }
   }
   @media (min-width: 1024px) {
-    .read-progress {
-      top: calc(56px + env(safe-area-inset-top));
-    }
     .art-page {
       padding-top: 32px;
       padding-bottom: 96px;

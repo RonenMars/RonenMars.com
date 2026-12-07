@@ -1,0 +1,87 @@
+---
+// Button (Figma 24:46: Primary / Secondary / Link × Default, Hover, Focus, Disabled).
+// A link (`href`) renders <a>, anything else a <button>. Only a <button> can be `disabled`;
+// a link that goes nowhere is left out instead.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'> & {
+  kind?: 'primary' | 'secondary' | 'link';
+  href?: string;
+  download?: boolean | string;
+};
+const { kind = 'primary', href, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag type={href ? undefined : 'button'} {...rest} href={href} class:list={['maw-btn', `maw-btn-${kind}`, className]}>
+  <slot />{kind === 'link' && <span class="maw-btn-arrow" aria-hidden="true">→</span>}
+</Tag>
+
+<style>
+  .maw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--maw-space-8);
+    min-height: 48px;
+    padding: var(--maw-space-16) var(--maw-space-24);
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: none;
+    font: 700 14px/16px var(--maw-font-mono);
+    letter-spacing: 0.28px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .maw-btn:focus-visible {
+    outline: 2px solid var(--maw-component-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .maw-btn-primary {
+    background: var(--maw-button-primary-bg);
+    color: var(--maw-button-primary-fg);
+  }
+  .maw-btn-primary:hover {
+    background: var(--maw-accent-identity);
+    color: var(--maw-text-on-accent);
+  }
+
+  .maw-btn-secondary {
+    border-color: var(--maw-button-secondary-border);
+    color: var(--maw-button-secondary-fg);
+  }
+  .maw-btn-secondary:hover {
+    border-color: var(--maw-accent-engineering);
+    color: var(--maw-accent-engineering);
+  }
+
+  .maw-btn-link {
+    padding-inline: 0;
+    padding-block: var(--maw-space-12);
+    color: var(--maw-button-link-fg);
+  }
+  .maw-btn-link:hover {
+    color: var(--maw-accent-engineering);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .maw-btn-arrow {
+    color: var(--maw-accent-engineering);
+  }
+
+  /* Disabled (90:814, 90:816): the primary keeps a decor stroke so its edge stays visible. */
+  .maw-btn:disabled {
+    cursor: not-allowed;
+    color: var(--maw-text-muted);
+  }
+  .maw-btn-primary:disabled {
+    background: var(--maw-bg-panel);
+    border-color: var(--maw-border-decor);
+  }
+  .maw-btn-secondary:disabled {
+    border-color: var(--maw-border-decor);
+  }
+</style>

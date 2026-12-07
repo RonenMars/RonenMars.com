@@ -1,0 +1,136 @@
+---
+// The wordmark (Figma Brand/Wordmark stack 24:23, nav lockup in Nav/Desktop 24:74 and Nav/Mobile 24:94).
+// Logotype exception (D4): this is the only component that reads --maw-brand-wordmark-*, and every
+// root it renders carries [data-logotype]. Live text, never an image.
+interface Props {
+  /** stack: MARS / AGENTIC / WORKSHOP on three lines. lockup: the M5 monogram plus the name on one line (nav). */
+  variant?: 'stack' | 'lockup';
+  /** Stack sizes: S 20, M 40, L 72 (24:23); XL is the footer, 44 at 390 to 96 at 1440 (26:284, 27:292). */
+  size?: 'S' | 'M' | 'L' | 'XL';
+}
+const { variant = 'stack', size = 'L' } = Astro.props;
+---
+
+{
+  variant === 'lockup' ? (
+    <span class="wm-lockup" data-logotype>
+      {/* Brand/M5 monogram 24:4; the M follows the MARS colour so it reads on both themes (105:3292). */}
+      <svg class="wm-monogram" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path
+          class="wm-m"
+          d="M12 40.0695V11.9305H25.0061L29.8323 24.1595C30.0504 24.6503 30.2822 25.2774 30.5276 26.0409C30.8003 26.8044 31.0593 27.5951 31.3047 28.4131C31.5774 29.2038 31.8228 29.9127 32.0409 30.5399H32.3272C32.4908 29.9673 32.6953 29.2993 32.9407 28.5358C33.2134 27.7723 33.486 27.0089 33.7587 26.2454C34.0586 25.4547 34.3177 24.7594 34.5358 24.1595L39.362 11.9305H52V40.0695H43.6973V25.5501C43.6973 24.9775 43.6973 24.3367 43.6973 23.6278C43.7246 22.9189 43.7519 22.2236 43.7791 21.5419C43.8064 20.8603 43.82 20.274 43.82 19.7832H43.4928C43.3292 20.3013 43.1247 20.9148 42.8793 21.6237C42.6339 22.3327 42.3885 23.0416 42.1431 23.7505C41.925 24.4322 41.7069 25.032 41.4888 25.5501L35.5992 40.0695H27.9918L22.0613 25.5501C21.7887 24.8412 21.516 24.1186 21.2434 23.3824C20.998 22.6462 20.7662 21.9646 20.5481 21.3374C20.3572 20.683 20.1936 20.165 20.0573 19.7832H19.7301C19.7573 20.165 19.771 20.6694 19.771 21.2965C19.7982 21.9237 19.8119 22.6053 19.8119 23.3415C19.8391 24.0777 19.8528 24.8139 19.8528 25.5501V40.0695H12Z"
+        />
+        <rect class="wm-rule-agentic" x="12" y="46.0695" width="20" height="6" />
+        <rect class="wm-rule-workshop" x="32" y="46.0695" width="20" height="6" />
+      </svg>
+      <span class="wm-name">
+        <span class="wm-mars">MARS</span> <span class="wm-agentic">AGENTIC</span> <span class="wm-workshop">WORKSHOP</span>
+      </span>
+    </span>
+  ) : (
+    <p class:list={['wm-stack', `wm-${size}`]} data-logotype>
+      <span class="wm-mars">MARS</span> <span class="wm-agentic">AGENTIC</span> <span class="wm-workshop">WORKSHOP</span>
+    </p>
+  )
+}
+
+<style>
+  .wm-mars {
+    color: var(--maw-brand-wordmark-mars);
+  }
+  .wm-agentic {
+    color: var(--maw-brand-wordmark-agentic);
+  }
+  .wm-workshop {
+    color: var(--maw-brand-wordmark-workshop);
+  }
+
+  .wm-stack {
+    font-family: var(--maw-font-display);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 0.94;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .wm-stack span {
+    display: block;
+  }
+  .wm-S {
+    font-size: 20px;
+  }
+  .wm-M {
+    font-size: 40px;
+  }
+  .wm-L {
+    font-size: 72px;
+  }
+  /* WORKSHOP is about 7.8em wide, so below 390 the size also follows the space between the margins. */
+  .wm-XL {
+    font-size: min(clamp(44px, 24.69px + 4.952vw, 96px), calc((100vw - 2 * var(--maw-margin)) / 8));
+  }
+
+  /* Nav lockup: one line of mono caps in text-primary below 1280 (24:94), the wordmark colours above (24:74). */
+  .wm-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wm-monogram {
+    width: 36px;
+    height: 36px;
+    flex: none;
+  }
+  .wm-m {
+    fill: var(--maw-brand-wordmark-mars);
+  }
+  .wm-rule-agentic {
+    fill: var(--maw-brand-wordmark-agentic);
+  }
+  .wm-rule-workshop {
+    fill: var(--maw-brand-wordmark-workshop);
+  }
+  .wm-name {
+    font: 400 12px/18px var(--maw-font-mono);
+    letter-spacing: 0.24px;
+    white-space: nowrap;
+  }
+  .wm-name span {
+    color: var(--maw-text-primary);
+  }
+  @media (min-width: 1280px) {
+    .wm-lockup {
+      gap: 12px;
+    }
+    .wm-monogram {
+      width: 40px;
+      height: 40px;
+    }
+    .wm-name {
+      display: flex;
+      gap: 6px;
+      font-weight: 500;
+      line-height: 16px;
+      letter-spacing: 0.48px;
+    }
+    .wm-name .wm-mars {
+      color: var(--maw-brand-wordmark-mars);
+    }
+    .wm-name .wm-agentic {
+      color: var(--maw-brand-wordmark-agentic);
+    }
+    .wm-name .wm-workshop {
+      color: var(--maw-brand-wordmark-workshop);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-logotype] span {
+      color: CanvasText !important;
+    }
+    .wm-monogram * {
+      fill: CanvasText;
+    }
+  }
+</style>

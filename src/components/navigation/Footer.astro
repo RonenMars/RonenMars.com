@@ -1,0 +1,72 @@
+---
+// Footer (Figma 26:284 desktop, 27:292 mobile). The year is computed at build time.
+import Wordmark from '../brand/Wordmark.astro';
+import Button from '../ui/Button.astro';
+import { contact } from '../../data/cv.js';
+import { resume } from '../../data/nav.js';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <Wordmark size="XL" />
+  <div class="side">
+    <ul>
+      <li><Button kind="link" href={`https://${contact.github}`}>GitHub · RonenMars</Button></li>
+      <li><Button kind="link" href={`https://${contact.linkedin}`}>LinkedIn · ronen-mars</Button></li>
+    </ul>
+    <Button class="download" href={resume.href} download>Download CV</Button>
+    <p class="legal">© {year} Ronen Mars. Mars Agentic Workshop is one person’s workshop.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-24);
+    padding: var(--maw-space-48) var(--maw-margin) 40px;
+    background: var(--maw-bg-deep);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--maw-space-8);
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-8);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .side :global(.download) {
+    display: none;
+  }
+  .legal {
+    color: var(--maw-text-muted);
+    font: 400 12px/18px var(--maw-font-mono);
+    letter-spacing: 0.24px;
+  }
+
+  @media (min-width: 1280px) {
+    .site-footer {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: var(--maw-space-96) var(--maw-margin) var(--maw-space-64);
+    }
+    .side {
+      align-items: flex-end;
+      gap: var(--maw-space-16);
+    }
+    ul {
+      align-items: flex-end;
+    }
+    .side :global(.download) {
+      display: inline-flex;
+    }
+  }
+</style>
