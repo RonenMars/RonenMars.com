@@ -7,9 +7,6 @@
   background: var(--grid), var(--shelf);
 }
 .shelf .sec-meta {
-  color: #d5deff;
-}
-:root[data-theme='terminal'] .shelf .sec-meta {
   color: var(--fg-muted);
 }
 .pcards {
@@ -80,7 +77,7 @@
   height: 26px;
   padding: 0 8px;
   background: var(--ink);
-  color: #fff;
+  color: var(--maw-bg-page);
   font: 700 13px/16px var(--mono);
 }
 .art-label {
@@ -89,15 +86,15 @@
   bottom: 10px;
   max-width: calc(100% - 20px);
   padding: 4px 8px;
-  background: #fff;
+  background: var(--maw-bg-panel);
   color: var(--ink);
   border: 1px solid var(--ink);
   font: 500 13px/16px var(--mono);
 }
 .art-screen {
   width: 62%;
-  background: #c9ccd1;
-  box-shadow: var(--raised), 4px 4px 0 rgba(0, 0, 0, 0.45);
+  background: var(--maw-bg-deep);
+  border: 1px solid var(--maw-border-decor);
   padding: 3px;
 }
 .art-bar {
@@ -110,7 +107,7 @@
 }
 .art-bar i {
   width: 8px;
-  background: #c9ccd1;
+  background: var(--maw-border-control);
 }
 .art-pane {
   display: flex;
@@ -118,7 +115,7 @@
   gap: 12%;
   padding: 10% 8%;
   margin-top: 3px;
-  background: #f7f6f1;
+  background: var(--maw-bg-panel);
 }
 .art-pane .px-icon {
   width: 28%;
@@ -131,7 +128,7 @@
 }
 .art-lines i {
   height: 8px;
-  background: #c4c0b2;
+  background: var(--maw-border-decor);
 }
 .art-lines i:nth-child(2) {
   width: 70%;
@@ -151,7 +148,7 @@
   align-self: flex-start;
   padding: 2px 8px;
   background: var(--orange);
-  color: var(--ink);
+  color: var(--maw-text-on-accent);
   border: 1px solid var(--ink);
   font: 700 13px/18px var(--mono);
   text-transform: uppercase;

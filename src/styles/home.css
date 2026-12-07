@@ -100,8 +100,8 @@
   margin: 32px 0 0;
   padding: 12px 14px;
   background: var(--navy);
-  border: 1px solid #4a63e0;
-  color: #fff;
+  border: 1px solid var(--maw-border-control);
+  color: var(--fg);
   font: 400 14px/22px var(--mono);
   list-style: none;
 }
@@ -110,14 +110,6 @@
 }
 .bootlog .up {
   color: var(--yellow);
-}
-:root[data-theme='terminal'] .bootlog {
-  background: #131823;
-  border-color: #2a3344;
-  color: var(--fg);
-}
-:root[data-theme='terminal'] .bootlog .up {
-  color: #ffb454;
 }
 .shortcuts {
   position: relative;
@@ -203,9 +195,6 @@
   .hero .nm {
     line-height: 0.88;
     text-shadow: 6px 6px 0 var(--navy);
-  }
-  :root[data-theme='terminal'] .hero .nm {
-    text-shadow: 6px 6px 0 #1a2130;
   }
   .portrait {
     width: 72px;
@@ -411,9 +400,6 @@
   color: var(--surface-fg);
   text-shadow: none;
 }
-:root[data-theme='terminal'] .career .sec-title {
-  color: var(--green);
-}
 .releases {
   margin: 0;
 }
@@ -426,10 +412,6 @@
   padding: 18px 10px 20px;
   background: var(--ok-bg);
   border-block: 2px solid var(--line);
-}
-:root[data-theme='terminal'] .rel.latest {
-  background: #1a2130;
-  border-color: #94a1b5;
 }
 .rel.latest + .rel {
   border-top: 0;
@@ -453,11 +435,8 @@
   height: 24px;
   padding: 0 8px;
   background: var(--ok-fg);
-  color: #fff;
+  color: var(--maw-text-on-accent);
   font: 700 13px/1 var(--mono);
-}
-:root[data-theme='terminal'] .badge {
-  color: #0b0e14;
 }
 .dates {
   margin-left: auto;
@@ -528,9 +507,6 @@
   }
   .rel.latest .rel-body {
     background: var(--ok-bg);
-  }
-  :root[data-theme='terminal'] .rel.latest .rel-body {
-    background: #1a2130;
   }
   .rel-head {
     flex-direction: column;
@@ -712,16 +688,12 @@
 
 .source {
   padding: 44px 0 48px;
-  background: #0b0e14;
-  color: #d7e0ea;
+  background: var(--maw-bg-deep);
+  color: var(--fg);
   border-block: 2px solid var(--ink);
 }
-:root[data-theme='terminal'] .source {
-  background: #131823;
-  border-color: #2a3344;
-}
 .source .sec-meta {
-  color: #94a1b5;
+  color: var(--fg-muted);
 }
 .source .sec-title {
   color: var(--green);
@@ -743,13 +715,10 @@
 }
 .repo {
   padding: 14px;
-  background: #131823;
-  border: 1px solid #2a3344;
+  background: var(--maw-bg-panel);
+  border: 1px solid var(--maw-border-decor);
   font-family: var(--sans);
   font-size: 16px;
-}
-:root[data-theme='terminal'] .repo {
-  background: #0b0e14;
 }
 .repo a {
   font: 700 16px/22px var(--mono);
@@ -761,14 +730,14 @@
   text-decoration: underline;
 }
 .repo a:hover {
-  color: #fff;
+  color: var(--fg);
 }
 .repo p {
   margin-top: 6px;
 }
 .repo-meta {
   font: 400 14px/20px var(--mono);
-  color: #ffb454;
+  color: var(--maw-accent-experimentation);
 }
 .caret {
   display: inline-block;
@@ -813,7 +782,7 @@
   font-size: 15px;
 }
 .term-btn:hover {
-  background: rgba(92, 242, 155, 0.1);
+  background: var(--maw-bg-panel);
 }
 @media (min-width: 768px) {
   .source-grid {
@@ -870,13 +839,13 @@
   gap: 10px;
   margin: 0;
   padding: 10px;
-  background: #0b0e14;
+  background: var(--maw-bg-deep);
   box-shadow: var(--sunken);
 }
 .talk {
   display: grid;
   gap: 8px;
-  color: #d7e0ea;
+  color: var(--fg);
   text-decoration: none;
 }
 .talk-thumb {
@@ -884,8 +853,8 @@
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #1a2130;
-  border: 1px solid #2a3344;
+  background: var(--maw-bg-panel);
+  border: 1px solid var(--maw-border-decor);
 }
 .talk-thumb img {
   width: 100%;
@@ -916,9 +885,9 @@
   justify-content: space-between;
   margin-top: 8px;
   padding: 6px 10px;
-  background: #0b0e14;
+  background: var(--maw-bg-page);
   font: 400 14px/20px var(--mono);
-  color: #94a1b5;
+  color: var(--fg-muted);
 }
 .mm-status span:first-child {
   color: var(--green);

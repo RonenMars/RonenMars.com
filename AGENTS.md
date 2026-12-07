@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Astro site for www.ronenmars.com in the MARS/OS design (retro desktop): a homepage, project case studies and a Markdown blog. Commands, routes, frontmatter fields and the draft rules are in `README.md`; read it before changing content or build behaviour.
+Astro site for www.ronenmars.com in the Mars Agentic Workshop (MAW) design, mid-migration from MARS/OS (retro desktop): a homepage, project case studies and a Markdown blog. Commands, routes, frontmatter fields and the draft rules are in `README.md`; read it before changing content or build behaviour.
 
 ## Guardrails
 
@@ -11,7 +11,7 @@ Astro site for www.ronenmars.com in the MARS/OS design (retro desktop): a homepa
 
 ## Conventions
 
-- **Design.** MARS/OS: colour and spacing come from the tokens in `src/styles/global.css`, which are redefined for the Terminal theme (`html[data-theme="terminal"]`). Use tokens, never raw colours, so both themes keep their contrast. Square corners, hard shadows, bevels; Monocraft for display (self-hosted in `public/fonts/`), Atkinson Hyperlegible for body, JetBrains Mono for meta.
+- **Design.** MAW: colour, spacing and fonts come from the `--maw-*` tokens in `src/styles/tokens.css`, which switch per theme (`html[data-theme="dark"|"light"]`). `global.css` keeps the old MARS/OS names as aliases until Phase 2 rewrites each page; new code uses `--maw-*` directly. Use tokens, never raw colours; `npm run check:tokens` validates every pairing. Only `src/components/brand/Wordmark.astro` (`[data-logotype]`) may read `--maw-brand-wordmark-*`. Square corners, 1 px borders, no bevels or shadows. Archivo for display, Atkinson Hyperlegible Next for body, JetBrains Mono for meta, Source Serif 4 for long-form, all self-hosted in `public/fonts/`.
 - **Mobile first.** Check 320, 390, 768 and 1440 px in both themes after a layout change: no horizontal scroll, touch targets at least 44 px.
 - **Hydration.** Pages ship static HTML with no islands and no UI framework installed. A new interactive piece is a small `<script>`; adding a framework integration needs a reason, and its islands then prefer `client:visible` or `client:media` over `client:load`.
 - **Content.** Only real projects, roles and links. Illustrative previews are labelled as such. No invented metrics, versions or stats.
