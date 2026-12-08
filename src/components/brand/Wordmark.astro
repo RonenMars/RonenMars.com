@@ -3,8 +3,8 @@
 // Logotype exception (D4): this is the only component that reads --maw-brand-wordmark-*, and every
 // root it renders carries [data-logotype]. Live text, never an image.
 interface Props {
-  /** stack: MARS / AGENTIC / WORKSHOP on three lines. lockup: the M5 monogram plus the name on one line (nav). */
-  variant?: 'stack' | 'lockup';
+  /** stack: MARS / AGENTIC / WORKSHOP on three lines. lockup: the M5 monogram plus the name on one line (nav). monogram: the M5 monogram alone, 64 px (96 from 1280, Figma 24:4 / 102:642). */
+  variant?: 'stack' | 'lockup' | 'monogram';
   /** Stack sizes: S 20, M 40, L 72 (24:23); XL is the footer, 44 at 390 to 96 at 1440 (26:284, 27:292). */
   size?: 'S' | 'M' | 'L' | 'XL';
 }
@@ -12,8 +12,8 @@ const { variant = 'stack', size = 'L' } = Astro.props;
 ---
 
 {
-  variant === 'lockup' ? (
-    <span class="wm-lockup" data-logotype>
+  variant !== 'stack' ? (
+    <span class:list={[variant === 'lockup' ? 'wm-lockup' : 'wm-mono']} data-logotype>
       {/* Brand/M5 monogram 24:4; the M follows the MARS colour so it reads on both themes (105:3292). */}
       <svg class="wm-monogram" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
         <path
@@ -23,9 +23,11 @@ const { variant = 'stack', size = 'L' } = Astro.props;
         <rect class="wm-rule-agentic" x="12" y="46.0695" width="20" height="6" />
         <rect class="wm-rule-workshop" x="32" y="46.0695" width="20" height="6" />
       </svg>
-      <span class="wm-name">
-        <span class="wm-mars">MARS</span> <span class="wm-agentic">AGENTIC</span> <span class="wm-workshop">WORKSHOP</span>
-      </span>
+      {variant === 'lockup' && (
+        <span class="wm-name">
+          <span class="wm-mars">MARS</span> <span class="wm-agentic">AGENTIC</span> <span class="wm-workshop">WORKSHOP</span>
+        </span>
+      )}
     </span>
   ) : (
     <p class:list={['wm-stack', `wm-${size}`]} data-logotype>
@@ -82,6 +84,14 @@ const { variant = 'stack', size = 'L' } = Astro.props;
     height: 36px;
     flex: none;
   }
+  .wm-mono {
+    display: block;
+    line-height: 0;
+  }
+  .wm-mono .wm-monogram {
+    width: 64px;
+    height: 64px;
+  }
   .wm-m {
     fill: var(--maw-brand-wordmark-mars);
   }
@@ -100,6 +110,10 @@ const { variant = 'stack', size = 'L' } = Astro.props;
     color: var(--maw-text-primary);
   }
   @media (min-width: 1280px) {
+    .wm-mono .wm-monogram {
+      width: 96px;
+      height: 96px;
+    }
     .wm-lockup {
       gap: 12px;
     }
