@@ -4,11 +4,14 @@
 // builds never load it. To disable, unset the variable (or delete this component's use
 // in SiteLayout.astro). Web Analytics must also be enabled for the project in the Vercel
 // dashboard, or the script request 404s.
-// Custom events (e.g. outbound clicks) need a Pro plan and are not wired up.
+// Speed Insights (also cookieless) shares the switch and needs enabling in the dashboard too.
+// Custom events go to GA4 instead (see Consent.astro and docs/analytics.md).
 import VercelAnalytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 
 const enabled =
   import.meta.env.ENABLE_VERCEL_ANALYTICS === 'true' && import.meta.env.VERCEL_ENV === 'production';
 ---
 
 {enabled && <VercelAnalytics />}
+{enabled && <SpeedInsights />}
