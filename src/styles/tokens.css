@@ -1,0 +1,164 @@
+/* MAW design tokens: one file, both themes.
+   Source of truth: Figma file 2KVDPIHTZb7JTng5Ynvg3L, collections Semantic (23:15), Component (90:6), Spacing (23:29).
+   html[data-theme] holds the effective theme, 'dark' (default) or 'light'.
+   `npm run check:tokens` compares these values with Figma and validates every colour pairing.
+
+   Logotype exception (WCAG 1.4.3, owner decision D4): --maw-brand-wordmark-* is read only by the wordmark,
+   which carries [data-logotype]. Every other component reads the semantic tokens.
+
+   Breakpoints (custom properties cannot be used in media queries): min-width 768px and 1280px. */
+
+/* Fonts: self-hosted latin WOFF2 instances from Google Fonts, SIL OFL 1.1 (licences beside the files). */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-800-expanded.woff2') format('woff2');
+  font-weight: 800;
+  font-stretch: 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-hyperlegible-next-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-hyperlegible-next-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-400italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --maw-bg-page: #090b0e;
+  --maw-bg-deep: #070b11;
+  --maw-bg-panel: #0f1e35;
+  --maw-text-primary: #f4f7fb;
+  --maw-text-secondary: #9fb0c8;
+  --maw-text-muted: #7a8da8;
+  --maw-text-on-accent: #090b0e;
+  --maw-accent-identity: #f4f7fb;
+  --maw-accent-engineering: #63b3ff;
+  --maw-accent-experimentation: #f08a24;
+  --maw-border-decor: #1a2d47;
+  --maw-border-control: #4a6388;
+  --maw-focus-ring: #63b3ff;
+  --maw-status-success: #4ade80;
+  --maw-status-error: #ff7a7a;
+  /* Logotype only (see header). RONEN, AGENTIC and WORKSHOP are fixed in both themes. */
+  --maw-brand-wordmark-ronen: #6c7d95;
+  --maw-brand-wordmark-mars: #f4f7fb;
+  --maw-brand-wordmark-agentic: #4e98e3;
+  --maw-brand-wordmark-workshop: #d6791a;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --maw-bg-page: #f4f7fb;
+  --maw-bg-deep: #eff3f8;
+  --maw-bg-panel: #ffffff;
+  --maw-text-primary: #101827;
+  --maw-text-secondary: #3a4b66;
+  --maw-text-muted: #53657e;
+  --maw-text-on-accent: #ffffff;
+  --maw-accent-identity: #101827;
+  --maw-accent-engineering: #205da5;
+  --maw-accent-experimentation: #a85a08;
+  --maw-border-decor: #d5dde9;
+  --maw-border-control: #6f819c;
+  --maw-focus-ring: #205da5;
+  --maw-status-success: #16794a;
+  --maw-status-error: #b42323;
+  --maw-brand-wordmark-mars: #101827;
+}
+
+:root {
+  /* Component tokens alias semantic ones, so they follow the theme with no second block. */
+  --maw-button-primary-bg: var(--maw-accent-engineering);
+  --maw-button-primary-fg: var(--maw-text-on-accent);
+  --maw-button-secondary-fg: var(--maw-text-primary);
+  --maw-button-secondary-border: var(--maw-border-control);
+  --maw-button-link-fg: var(--maw-accent-engineering);
+  --maw-terminal-bg: var(--maw-bg-panel);
+  --maw-terminal-prompt: var(--maw-accent-engineering);
+  --maw-terminal-command: var(--maw-text-primary);
+  --maw-terminal-output: var(--maw-text-secondary);
+  --maw-terminal-success: var(--maw-status-success);
+  --maw-terminal-error: var(--maw-status-error);
+  --maw-component-focus-ring: var(--maw-focus-ring);
+
+  --maw-font-display: 'Archivo', 'Arial Black', system-ui, sans-serif;
+  --maw-font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --maw-font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --maw-font-serif: 'Source Serif 4', Georgia, serif;
+
+  --maw-space-4: 4px;
+  --maw-space-8: 8px;
+  --maw-space-12: 12px;
+  --maw-space-16: 16px;
+  --maw-space-24: 24px;
+  --maw-space-32: 32px;
+  --maw-space-48: 48px;
+  --maw-space-64: 64px;
+  --maw-space-96: 96px;
+  --maw-space-128: 128px;
+  --maw-margin: 20px;
+  --maw-content-max: 1344px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --maw-margin: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --maw-margin: 48px;
+  }
+}
