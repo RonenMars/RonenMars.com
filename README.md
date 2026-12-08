@@ -78,12 +78,16 @@ To correct a published article, edit it and set `updatedDate`.
 
 ## Analytics
 
-Vercel Web Analytics (cookieless, aggregate page views and referrers) is wired in `src/components/Analytics.astro` and off by default. It loads only on a production build with `ENABLE_VERCEL_ANALYTICS=true`.
+Details, the event table and the UTM convention are in `docs/analytics.md`.
 
-To turn it on:
+**Vercel Web Analytics and Speed Insights** (cookieless) are wired in `src/components/Analytics.astro` and off by default. They load only on a production build with `ENABLE_VERCEL_ANALYTICS=true`.
 
-1. Enable Web Analytics for the project in the Vercel dashboard.
+To turn them on:
+
+1. Enable Web Analytics and Speed Insights for the project in the Vercel dashboard.
 2. Add `ENABLE_VERCEL_ANALYTICS=true` to the Production environment variables.
 3. Redeploy production.
 
-To turn it off, remove the variable and redeploy. Custom events, such as counting outbound clicks, need a Vercel Pro plan and are not wired up.
+To turn them off, remove the variable and redeploy. Vercel custom events need a Pro plan and are not wired up.
+
+**Google Analytics 4** loads only on a production build with `PUBLIC_GA_ID` set (see `.env.example`), and only after the visitor clicks Accept in the consent banner. Decline, or no choice, means GA never loads. The footer's "Cookie settings" button re-opens the banner. Declining stops GA sending hits, but `_ga` cookies set earlier are not deleted. To turn GA off, remove `PUBLIC_GA_ID` and redeploy.
