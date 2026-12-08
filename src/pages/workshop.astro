@@ -139,8 +139,8 @@ const proposition =
     font-family: var(--maw-font-display);
     font-weight: 800;
     font-stretch: 125%;
-    font-size: clamp(28px, 20.57px + 1.905vw, 48px);
-    line-height: clamp(32px, 25.31px + 1.714vw, 50px);
+    font-size: 28px;
+    line-height: 32px;
     text-transform: uppercase;
   }
   .proposition {
@@ -235,6 +235,10 @@ const proposition =
   @media (min-width: 1280px) {
     .band {
       padding-block: var(--maw-space-96);
+    }
+    h1 {
+      font-size: 48px;
+      line-height: 50px;
     }
     .band-inner {
       flex-direction: row;
