@@ -1,0 +1,51 @@
+---
+// Section header (Figma 24:64): index, H2 title, deck. Type is fluid from Mobile (390) to Desktop (1440).
+interface Props {
+  /** Decorative, e.g. "01 / SELECTED WORK"; hidden from assistive tech. */
+  index: string;
+  title: string;
+  deck?: string;
+  /** Id for the heading, so the section can be linked and labelled. */
+  id?: string;
+}
+const { index, title, deck, id } = Astro.props;
+---
+
+<div class="maw-section-header">
+  <p class="index" aria-hidden="true">{index}</p>
+  <h2 id={id}>{title}</h2>
+  {deck && <p class="deck">{deck}</p>}
+</div>
+
+<style>
+  .maw-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-12);
+    max-width: 900px;
+  }
+  .index {
+    color: var(--maw-accent-engineering);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  h2 {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(28px, 20.57px + 1.905vw, 48px);
+    line-height: clamp(32px, 25.31px + 1.714vw, 50px);
+    text-transform: uppercase;
+  }
+  .deck {
+    color: var(--maw-text-secondary);
+    font: 400 20px/30px var(--maw-font-body);
+  }
+  @media (min-width: 1280px) {
+    .maw-section-header {
+      gap: var(--maw-space-16);
+    }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+// Tag (Figma 24:54): static metadata, never interactive. Each tone passes 4.5:1 on the page in both themes.
+interface Props {
+  tone?: 'blue' | 'orange' | 'muted';
+}
+const { tone = 'blue' } = Astro.props;
+---
+
+<span class:list={['maw-tag', `maw-tag-${tone}`]}><slot /></span>
+
+<style>
+  .maw-tag {
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  .maw-tag-blue {
+    color: var(--maw-accent-engineering);
+  }
+  .maw-tag-orange {
+    color: var(--maw-accent-experimentation);
+  }
+  .maw-tag-muted {
+    color: var(--maw-text-muted);
+  }
+</style>

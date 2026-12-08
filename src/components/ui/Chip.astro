@@ -1,0 +1,40 @@
+---
+// Chip (Figma 97:806: Default / Hover / Pressed / Focus). Always a <button>: a filter passes
+// aria-pressed; a terminal command chip leaves it out.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'>;
+const { class: className, ...rest } = Astro.props;
+---
+
+<button type="button" {...rest} class:list={['maw-chip', className]}>
+  <slot />
+</button>
+
+<style>
+  .maw-chip {
+    padding: 14px var(--maw-space-16);
+    border: 1px solid var(--maw-border-control);
+    border-radius: 0;
+    background: none;
+    color: var(--maw-text-secondary);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .maw-chip:hover {
+    border-color: var(--maw-accent-engineering);
+    color: var(--maw-accent-engineering);
+  }
+  .maw-chip[aria-pressed='true'] {
+    border-color: var(--maw-button-primary-bg);
+    background: var(--maw-button-primary-bg);
+    color: var(--maw-button-primary-fg);
+  }
+  .maw-chip:focus-visible {
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 3px;
+  }
+</style>

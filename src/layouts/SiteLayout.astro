@@ -1,15 +1,13 @@
 ---
 import '../styles/global.css';
-import Topbar from '../components/layout/Topbar.astro';
-import BottomBar from '../components/layout/BottomBar.astro';
-import Footer from '../components/layout/Footer.astro';
-import AddressBar, { type Props as AddressProps } from '../components/layout/AddressBar.astro';
+import SiteNav from '../components/navigation/SiteNav.astro';
+import Footer from '../components/navigation/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 
 interface Props {
   title: string;
   description: string;
-  /** Destination id (see src/data/nav.js) marked as current in every nav surface. */
+  /** Destination id (see src/data/nav.js) marked as the current page in the nav. */
   current?: string;
   /** Root-relative or absolute image URL for social cards. */
   image?: string;
@@ -19,8 +17,6 @@ interface Props {
   modifiedTime?: Date;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
-  /** Sub-pages: the back button and path shown in place of the top bar below 1024 px. */
-  address?: AddressProps;
 }
 
 const {
@@ -34,7 +30,6 @@ const {
   modifiedTime,
   noindex = false,
   jsonLd,
-  address,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -84,82 +79,27 @@ const imageUrl = new URL(image, Astro.site).href;
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <!-- Without JS the theme radios would do nothing, so they are hidden, and the mobile menu shows as a plain list. -->
+    <noscript>
+      <style>
+        .theme-switch,
+        .menu-btn {
+          display: none !important;
+        }
+        @media (max-width: 1279.98px) {
+          .site-menu {
+            display: flex !important;
+          }
+        }
+      </style>
+    </noscript>
 
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div id="top"></div>
-    <Topbar current={current} />
-    {address && <AddressBar {...address} />}
+    <SiteNav current={current} />
     <slot />
     <Footer />
-    <BottomBar current={current} />
     <Analytics />
   </body>
 </html>
-
-<script>
-  // Theme toggles (header button + Start menu switch) and the two popover menus.
-  // Popovers give Esc, light dismiss and focus return natively; this adds the rest.
-  const root = document.documentElement;
-  const isDark = () => root.dataset.theme === 'dark';
-
-  function sync() {
-    const t = isDark();
-    document.querySelectorAll('[data-theme-toggle]').forEach((el) => {
-      if (el.getAttribute('role') === 'switch') el.setAttribute('aria-checked', String(t));
-      else el.setAttribute('aria-label', t ? 'Switch to light theme' : 'Switch to dark theme');
-    });
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t ? '#090B0E' : '#F4F7FB');
-  }
-
-  document.addEventListener('click', (e) => {
-    const target = e.target as Element;
-    if (!target.closest('[data-theme-toggle]')) return;
-    root.dataset.theme = isDark() ? 'light' : 'dark';
-    try {
-      localStorage.setItem('theme', root.dataset.theme);
-    } catch {}
-    sync();
-  });
-
-  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
-    let saved = null;
-    try {
-      saved = localStorage.getItem('theme');
-    } catch {}
-    if (saved) return;
-    root.dataset.theme = e.matches ? 'light' : 'dark';
-    sync();
-  });
-  sync();
-
-  function wireMenu(id: string, invoker: string, place?: (menu: HTMLElement, btn: Element) => void) {
-    const menu = document.getElementById(id);
-    const btn = document.querySelector(invoker);
-    if (!menu || !btn) return;
-    menu.addEventListener('toggle', (e) => {
-      const open = (e as ToggleEvent).newState === 'open';
-      btn.setAttribute('aria-expanded', String(open));
-      if (!open) return;
-      place?.(menu, btn);
-      menu.querySelector<HTMLElement>('a, button')?.focus();
-    });
-    // Same-page links (/#about) don't unload the page, so close the menu ourselves.
-    menu.addEventListener('click', (e) => {
-      if ((e.target as Element).closest('a')) menu.hidePopover();
-    });
-    // Tabbing out must not leave the menu open over the newly focused element.
-    menu.addEventListener('focusout', (e) => {
-      const to = e.relatedTarget as Node | null;
-      if (to && !menu.contains(to) && to !== btn) menu.hidePopover();
-    });
-  }
-
-  wireMenu('start-menu', '.start-btn');
-  wireMenu('more-menu', '.more-btn', (menu, btn) => {
-    const r = btn.getBoundingClientRect();
-    menu.style.left = `${r.left}px`;
-    menu.style.top = `${r.bottom + 6}px`;
-  });
-</script>

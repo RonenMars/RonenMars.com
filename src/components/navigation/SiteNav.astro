@@ -1,0 +1,194 @@
+---
+// Site navigation (Figma Nav/Desktop 24:74, Nav/Mobile 24:94, Nav/Link 97:796, menu open 105:837).
+// One DOM for both layouts: below 1280 #site-menu is a disclosure panel under the bar, which pushes
+// the page down; from 1280 its children sit in the bar. The theme switch renders once, so its radios
+// stay one group. "Open terminal" joins the actions with the terminal (Phase 4), Workshop with its page.
+import Wordmark from '../brand/Wordmark.astro';
+import Button from '../ui/Button.astro';
+import ThemeSwitch from '../ui/ThemeSwitch.astro';
+import { destinations, resume } from '../../data/nav.js';
+
+interface Props {
+  /** Destination id (src/data/nav.js) marked as the current page. */
+  current?: string;
+}
+const { current } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="lockup" href="/" aria-label="Mars Agentic Workshop, home"><Wordmark variant="lockup" /></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu">
+      <span class="when-closed">Menu</span><span class="when-open">Close</span>
+    </button>
+    <div class="site-menu" id="site-menu">
+      <nav aria-label="Primary">
+        <ul>
+          {
+            destinations.map((d) => (
+              <li>
+                <a href={d.href} aria-current={d.id === current ? 'page' : undefined}>
+                  {d.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="actions">
+        <ThemeSwitch />
+        <Button href={resume.href} download>CV</Button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const menu = document.getElementById('site-menu');
+  if (btn && menu) {
+    const set = (open: boolean) => btn.setAttribute('aria-expanded', String(open));
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || btn.getAttribute('aria-expanded') !== 'true') return;
+      set(false);
+      btn.focus();
+    });
+    // Same-page links (/#experience) don't unload the page, so close the panel ourselves.
+    menu.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) set(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    background: var(--maw-bg-page);
+    border-bottom: 1px solid var(--maw-border-decor);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    min-height: 64px;
+    padding: 10px var(--maw-margin);
+  }
+  .lockup {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    justify-self: start;
+    text-decoration: none;
+  }
+  .lockup:focus-visible,
+  .menu-btn:focus-visible,
+  nav a:focus-visible {
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .menu-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--maw-space-12);
+    border: 1px solid var(--maw-border-control);
+    border-radius: 0;
+    background: none;
+    color: var(--maw-text-primary);
+    font: 700 14px/16px var(--maw-font-mono);
+    letter-spacing: 0.28px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .menu-btn[aria-expanded='true'] .when-closed,
+  .menu-btn[aria-expanded='false'] .when-open {
+    display: none;
+  }
+
+  /* Mobile panel (105:837). */
+  .site-menu {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-32);
+    margin: 10px calc(-1 * var(--maw-margin)) -10px;
+    padding: var(--maw-space-16) var(--maw-margin) var(--maw-space-32);
+    border-top: 1px solid var(--maw-border-decor);
+    background: var(--maw-bg-deep);
+  }
+  .menu-btn[aria-expanded='false'] + .site-menu {
+    display: none;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    position: relative;
+    padding-block: 11px;
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--maw-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  nav a[aria-current='page'] {
+    color: var(--maw-text-primary);
+  }
+  nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 2px;
+    height: 2px;
+    background: var(--maw-accent-engineering);
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--maw-space-24);
+  }
+
+  @media (min-width: 1280px) {
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--maw-space-32);
+      min-height: 72px;
+      padding-block: var(--maw-space-12);
+    }
+    .menu-btn {
+      display: none;
+    }
+    .site-menu,
+    .menu-btn[aria-expanded='false'] + .site-menu {
+      display: contents;
+    }
+    ul {
+      flex-direction: row;
+      gap: var(--maw-space-32);
+    }
+    .actions {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--maw-space-12);
+    }
+    /* Figma hides the theme legend in the desktop bar; it stays the group's accessible name. */
+    .actions :global(legend) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>
