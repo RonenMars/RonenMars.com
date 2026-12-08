@@ -42,23 +42,25 @@ const imageUrl = new URL(image, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="desktop">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- Theme before first paint: saved choice, else the system preference. -->
+    <meta name="theme-color" content="#090B0E" />
+    <!-- Theme before first paint: saved dark/light, else the system preference (TECHNICAL-ARCHITECTURE.md §3). -->
     <script is:inline>
       (function () {
         var t;
         try {
           t = localStorage.getItem('theme');
+          // One-time migration from the MARS/OS theme names.
+          if (t === 'terminal' || t === 'desktop') localStorage.setItem('theme', (t = t === 'desktop' ? 'light' : 'dark'));
         } catch (e) {}
-        if (t !== 'terminal' && t !== 'desktop')
-          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'terminal' : 'desktop';
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#F4F7FB' : '#090B0E';
       })();
     </script>
-    <meta name="theme-color" content="#2340C4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -83,12 +85,6 @@ const imageUrl = new URL(image, Astro.site).href;
     <meta name="twitter:image:alt" content={imageAlt} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -106,34 +102,34 @@ const imageUrl = new URL(image, Astro.site).href;
   // Theme toggles (header button + Start menu switch) and the two popover menus.
   // Popovers give Esc, light dismiss and focus return natively; this adds the rest.
   const root = document.documentElement;
-  const isTerminal = () => root.dataset.theme === 'terminal';
+  const isDark = () => root.dataset.theme === 'dark';
 
   function sync() {
-    const t = isTerminal();
+    const t = isDark();
     document.querySelectorAll('[data-theme-toggle]').forEach((el) => {
       if (el.getAttribute('role') === 'switch') el.setAttribute('aria-checked', String(t));
-      else el.setAttribute('aria-label', t ? 'Switch to desktop theme' : 'Switch to terminal theme');
+      else el.setAttribute('aria-label', t ? 'Switch to light theme' : 'Switch to dark theme');
     });
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t ? '#0B0E14' : '#2340C4');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t ? '#090B0E' : '#F4F7FB');
   }
 
   document.addEventListener('click', (e) => {
     const target = e.target as Element;
     if (!target.closest('[data-theme-toggle]')) return;
-    root.dataset.theme = isTerminal() ? 'desktop' : 'terminal';
+    root.dataset.theme = isDark() ? 'light' : 'dark';
     try {
       localStorage.setItem('theme', root.dataset.theme);
     } catch {}
     sync();
   });
 
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
     let saved = null;
     try {
       saved = localStorage.getItem('theme');
     } catch {}
     if (saved) return;
-    root.dataset.theme = e.matches ? 'terminal' : 'desktop';
+    root.dataset.theme = e.matches ? 'light' : 'dark';
     sync();
   });
   sync();

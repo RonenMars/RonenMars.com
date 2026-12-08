@@ -2,7 +2,7 @@
 
 Personal site and blog of Ronen Mars, served by Vercel at https://www.ronenmars.com.
 
-Astro builds static HTML with no hydrated islands. The design is MARS/OS, a retro desktop: Astro components under `src/components/` styled with plain CSS (`src/styles/`), with homepage content from `src/data/cv.js` and project case studies from `src/data/projects.js`. The Start and More menus, the theme toggle and the article Copy buttons are one small bundled script each. Articles are Markdown or MDX in a content collection.
+Astro builds static HTML with no hydrated islands. The design is Mars Agentic Workshop (MAW), with tokens in `src/styles/tokens.css`, migrating from the MARS/OS retro desktop: Astro components under `src/components/` styled with plain CSS (`src/styles/`), with homepage content from `src/data/cv.js` and project case studies from `src/data/projects.js`. The Start and More menus, the theme toggle and the article Copy buttons are one small bundled script each. Articles are Markdown or MDX in a content collection.
 
 ## Commands
 

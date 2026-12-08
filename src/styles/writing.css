@@ -41,11 +41,8 @@
   color: var(--surface-muted);
 }
 .t-meta .draft {
-  color: #8a4b00;
+  color: var(--maw-accent-experimentation);
   font-weight: 700;
-}
-:root[data-theme='terminal'] .t-meta .draft {
-  color: #ffb454;
 }
 .topic :is(h2, h3) {
   margin-top: 6px;
