@@ -17,13 +17,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'Archivo';
-  src: url('/fonts/archivo-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-stretch: 100%;
-  font-display: swap;
-}
-@font-face {
   font-family: 'Atkinson Hyperlegible Next';
   src: url('/fonts/atkinson-hyperlegible-next-400.woff2') format('woff2');
   font-weight: 400;
@@ -38,13 +31,8 @@
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
-  font-weight: 500;
+  /* Also serves 500, so the homepage skips a 21 KB face (font budget); no synthetic bold at 500. */
+  font-weight: 400 500;
   font-display: swap;
 }
 @font-face {

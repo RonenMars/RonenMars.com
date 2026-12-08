@@ -77,7 +77,7 @@
   --max: 480px;
   --gutter: 16px;
   --t-hero: 68px;
-  --t1: 46px;
+  --t1: min(46px, 12vw); /* legacy titles now render in Archivo expanded (font budget); fits "Changelog" at 320 */
   --t2: 32px;
   --t3: 26px;
 }
