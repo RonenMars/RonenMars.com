@@ -7,7 +7,7 @@ Astro site for www.ronenmars.com in the Mars Agentic Workshop (MAW) design, mid-
 - Work on a branch and leave `main` to the owner: a merge into `main` deploys production.
 - Every article is created with `draft: true` and stays a draft until the owner says to publish it. Publishing is the README's "Publishing an article" steps, run only on that instruction.
 - Article text is the owner's. Edit wording only when asked; fix markup, links and frontmatter freely.
-- Analytics stays as wired: off unless `ENABLE_VERCEL_ANALYTICS=true` on production. Add no other tracking, cookies or third-party scripts.
+- Analytics is Vercel Analytics, off unless `ENABLE_VERCEL_ANALYTICS=true` on production, and GA4, which loads only on production with `PUBLIC_GA_ID` set and only after the visitor accepts the consent banner. Declining switches GA4 off, and a "Cookie settings" control reopens the choice. Add no other tracking, cookies or third-party scripts.
 
 ## Conventions
 

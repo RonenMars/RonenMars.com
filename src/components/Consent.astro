@@ -1,0 +1,107 @@
+---
+// GA4 (PUBLIC_GA_ID) on production builds only, and only after the visitor accepts.
+// The ID is read in src/lib/analytics.ts, so it ships in the JS bundle and never in the HTML.
+// Without JS the banner stays hidden and GA never loads.
+import Button from './ui/Button.astro';
+
+const enabled = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_GA_ID);
+---
+
+{
+  enabled && (
+    <>
+      <div id="consent-banner" role="region" aria-label="Analytics consent" hidden>
+        <p>
+          This site uses Google Analytics to count visits and clicks. It loads, and may set cookies, only if you accept.
+        </p>
+        <div class="actions">
+          <Button kind="secondary" data-consent="denied">
+            Decline
+          </Button>
+          <Button kind="primary" data-consent="granted">
+            Accept
+          </Button>
+        </div>
+      </div>
+      <script>
+        import { getConsent, setConsent, loadGA, setGADisabled, track } from '../lib/analytics';
+
+        const banner = document.getElementById('consent-banner');
+        if (banner) {
+          const choice = getConsent();
+          if (choice === 'granted') loadGA();
+          else if (choice === null) banner.hidden = false;
+
+          banner.addEventListener('click', (e) => {
+            const value = (e.target as Element).closest<HTMLElement>('[data-consent]')?.dataset.consent;
+            if (value !== 'granted' && value !== 'denied') return;
+            setConsent(value);
+            setGADisabled(value === 'denied');
+            banner.hidden = true;
+            if (value === 'granted') loadGA();
+          });
+
+          document.addEventListener('click', (e) => {
+            const el = e.target as Element;
+            if (el.closest('[data-cookie-settings]')) {
+              banner.hidden = false;
+              return;
+            }
+            const a = el.closest('a');
+            if (!a) return;
+            const where = a.closest('footer') ? 'footer' : location.pathname;
+            const url = new URL(a.href, location.href);
+            if (url.protocol === 'mailto:') track('contact_click', { location: where });
+            else if (url.pathname.endsWith('.pdf')) track('resume_download', { file: url.pathname });
+            else if (url.hostname === 'github.com' && url.pathname.startsWith('/RonenMars'))
+              track('social_click', { network: 'github', location: where });
+            else if (url.hostname.endsWith('linkedin.com'))
+              track('social_click', { network: 'linkedin', location: where });
+            else if (url.hostname.endsWith('medium.com'))
+              track('social_click', { network: 'medium', location: where });
+            else if (url.origin === location.origin && /^\/projects\/[^/]+\/$/.test(url.pathname))
+              track('project_click', { project: url.pathname.split('/')[2] });
+          });
+        }
+      </script>
+    </>
+  )
+}
+
+<style>
+  #consent-banner {
+    position: fixed;
+    inset: auto var(--maw-space-16) var(--maw-space-16) var(--maw-space-16);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-16);
+    max-width: 480px;
+    padding: var(--maw-space-16);
+    background: var(--maw-bg-panel);
+    border: 1px solid var(--maw-border-control);
+    color: var(--maw-text-secondary);
+    font: 400 14px/22px var(--maw-font-body);
+  }
+  #consent-banner[hidden] {
+    display: none;
+  }
+  p {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    gap: var(--maw-space-8);
+  }
+  .actions :global(.maw-btn) {
+    flex: 1;
+    padding-inline: var(--maw-space-16);
+  }
+  @media (min-width: 768px) {
+    #consent-banner {
+      left: auto;
+      right: var(--maw-space-24);
+      bottom: var(--maw-space-24);
+    }
+  }
+</style>
