@@ -1,0 +1,28 @@
+---
+// Re-opens the consent banner (src/components/Consent.astro). Rendered only where the banner exists.
+const enabled = import.meta.env.PROD && Boolean(import.meta.env.PUBLIC_GA_ID);
+---
+
+{enabled && <button type="button" data-cookie-settings>Cookie settings</button>}
+
+<style>
+  button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--maw-text-muted);
+    font: 400 12px/18px var(--maw-font-mono);
+    letter-spacing: 0.24px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--maw-accent-engineering);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--maw-component-focus-ring);
+    outline-offset: 2px;
+  }
+</style>

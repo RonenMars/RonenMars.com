@@ -2,6 +2,7 @@
 // Footer (Figma 26:284 desktop, 27:292 mobile). The year is computed at build time.
 import Wordmark from '../brand/Wordmark.astro';
 import Button from '../ui/Button.astro';
+import CookieSettings from './CookieSettings.astro';
 import { contact } from '../../data/cv.js';
 import { resume } from '../../data/nav.js';
 
@@ -17,6 +18,7 @@ const year = new Date().getFullYear();
     </ul>
     <Button class="download" href={resume.href} download>Download CV</Button>
     <p class="legal">© {year} Ronen Mars. Mars Agentic Workshop is one person’s workshop.</p>
+    <CookieSettings />
   </div>
 </footer>
 

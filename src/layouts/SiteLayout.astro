@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteNav from '../components/navigation/SiteNav.astro';
 import Footer from '../components/navigation/Footer.astro';
 import Analytics from '../components/Analytics.astro';
+import Consent from '../components/Consent.astro';
 
 interface Props {
   title: string;
@@ -101,5 +102,6 @@ const imageUrl = new URL(image, Astro.site).href;
     <slot />
     <Footer />
     <Analytics />
+    <Consent />
   </body>
 </html>
