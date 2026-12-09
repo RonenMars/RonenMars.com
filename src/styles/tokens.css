@@ -16,6 +16,14 @@
   font-stretch: 125%;
   font-display: swap;
 }
+/* H3 and H4 (Figma Heading/H3, H4): fetched only on pages whose text uses it. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
   src: url('/fonts/atkinson-hyperlegible-next-400.woff2') format('woff2');
