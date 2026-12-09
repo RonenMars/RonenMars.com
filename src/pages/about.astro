@@ -1,0 +1,458 @@
+---
+// About & experience, built strictly from Figma: 1440 `102:745` (desktop) and 390 `102:849` (mobile).
+// There is no frame between the two, so the 390 layout holds below 1280 and the 1440 layout from 1280 up.
+// The talk rows switch at 900 px, as the Publication row component says (26:149, 27:125).
+// Copy is Figma's. Dates, companies and titles come from cv.js, which carries the same text.
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Button from '../components/ui/Button.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import portrait from '../assets/portrait.jpg';
+import { summary, jobs, talks, education, contact } from '../data/cv.js';
+import { resume } from '../data/nav.js';
+
+// Role summaries as set in Figma (102:787, 102:793, 102:799, 102:805, 102:811), in the order of `jobs`.
+const summaries = [
+  "Frontend-oriented full-stack engineer on the team behind Port Workflows, the governed automation layer of Port's AI-native developer platform - taking features end to end.",
+  "Owned the company's entire frontend ecosystem - SaaS platform, production AI chatbot and VS Code extension - from architecture and technical direction through delivery, quality and developer experience.",
+  'Drove product features end to end across micro-applications in Vue 2/3, TypeScript, Vuex and Storybook, planning design and architecture together with UI/UX and Product.',
+  'Drove major parts of the AngularJS-to-React modernization of a large-scale enterprise platform.',
+  'Took the iDream Healthy Aging app from concept to App Store and Google Play launch - chose the React Native, Redux and Sagas stack, defined the architecture.',
+];
+const roles = jobs.map((j, i) => ({ ...j, summary: summaries[i] }));
+
+// Talk rows (102:817, 102:824): kind, summary and meta as set in Figma.
+const talkMeta = ['YouTube', 'YouTube · React IL'];
+const rows = talks.map((t, i) => ({ ...t, meta: talkMeta[i] }));
+
+const linkedin = `https://www.${contact.linkedin}`;
+const description = summary[0];
+---
+
+<SiteLayout title="About — Ronen Mars" description={description} current="experience">
+  <main id="main">
+    <section class="head" aria-labelledby="about-title">
+      <Image
+        class="portrait"
+        src={portrait}
+        alt="Ronen Mars, portrait by a riverside"
+        widths={[160, 300, 600]}
+        sizes="(min-width: 1280px) 300px, 160px"
+        loading="eager"
+      />
+      <div class="head-text">
+        <p class="kicker">About · Ronen Mars</p>
+        <h1 id="about-title">Ronen Mars</h1>
+        <p class="lede">{summary[0]}</p>
+      </div>
+    </section>
+
+    <section class="experience" aria-labelledby="experience-title">
+      <hr class="rule" />
+      <SectionHeader id="experience-title" index="04 / EXPERIENCE" title="Since 2016" deck="Roles, most recent first." />
+      <ol class="timeline" role="list">
+        {
+          roles.map((r) => (
+            <li class="role">
+              <p class="dates">{r.dates}</p>
+              <div class="who">
+                <h3>{r.company}</h3>
+                <p class="title">{r.title}</p>
+              </div>
+              <p class="summary">{r.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="cv-action">
+        <Button href={resume.href} download>Download CV</Button>
+        <p class="education">Education: {education.degree}, {education.school}, {education.dates}.</p>
+      </div>
+    </section>
+
+    <section class="talks" aria-labelledby="talks-title">
+      <h2 id="talks-title" class="talks-label">Talks</h2>
+      <ul role="list">
+        {
+          rows.map((t) => (
+            <li>
+              <a class="talk" href={t.href}>
+                <span class="bar" aria-hidden="true" />
+                <span class="kind">Engineering talk</span>
+                <span class="body">
+                  <span class="talk-title">{t.label}</span>
+                  <span class="talk-summary">Recorded talk.</span>
+                </span>
+                <span class="meta">{t.meta}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="cv-margin" aria-labelledby="cv-title">
+      <div class="cv-access">
+        <div class="cv-text">
+          <p class="cv-kicker">Curriculum vitae · PDF</p>
+          <h2 id="cv-title">Download the CV</h2>
+          <p class="cv-deck">The same roles and projects as this page, as a PDF.</p>
+        </div>
+        <div class="cv-buttons">
+          <Button href={resume.href} download>Download CV (PDF)</Button>
+          <Button kind="secondary" href={linkedin}>LinkedIn profile</Button>
+        </div>
+      </div>
+    </section>
+  </main>
+</SiteLayout>
+
+<style>
+  /* About header (102:859 mobile, 102:772 desktop). */
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-24);
+    max-width: calc(var(--maw-content-max) + 2 * var(--maw-margin));
+    margin-inline: auto;
+    padding: var(--maw-space-32) var(--maw-margin);
+  }
+  .portrait {
+    flex: none;
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+  }
+  .head-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-16);
+    min-width: 0;
+  }
+  .kicker {
+    color: var(--maw-accent-engineering);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  h1 {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: 28px;
+    line-height: 32px;
+    text-transform: uppercase;
+  }
+  .lede {
+    color: var(--maw-text-secondary);
+    font: 400 17px/26px var(--maw-font-body);
+  }
+
+  /* Experience (102:865 mobile, 102:778 desktop). */
+  .experience {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--maw-space-24);
+    max-width: calc(var(--maw-content-max) + 2 * var(--maw-margin));
+    margin-inline: auto;
+    padding: var(--maw-space-32) var(--maw-margin) var(--maw-space-48);
+  }
+  .rule {
+    align-self: stretch;
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--maw-border-decor);
+  }
+  .timeline {
+    align-self: stretch;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-4);
+    padding-block: var(--maw-space-16);
+    border-bottom: 1px solid var(--maw-border-decor);
+  }
+  .dates {
+    color: var(--maw-accent-engineering);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-4);
+  }
+  h3 {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .title {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  /* Mobile has no summary or education line (102:869 to 102:889). */
+  .summary,
+  .education {
+    display: none;
+  }
+  .cv-action {
+    align-self: stretch;
+  }
+  .cv-action :global(.maw-btn) {
+    width: 100%;
+  }
+
+  /* Talks (102:890 mobile, 102:815 desktop). */
+  .talks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-16);
+    max-width: calc(var(--maw-content-max) + 2 * var(--maw-margin));
+    margin-inline: auto;
+    padding: 0 var(--maw-margin) var(--maw-space-48);
+  }
+  .talks ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-16);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .talks-label {
+    color: var(--maw-text-muted);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  /* Publication row, mobile (27:115): stacked. The whole row is one link. */
+  .talk {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block: var(--maw-space-16);
+    border-bottom: 1px solid var(--maw-border-decor);
+    text-decoration: none;
+  }
+  .talk:focus-visible {
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 2px;
+  }
+  .bar {
+    display: none;
+  }
+  .kind {
+    color: var(--maw-accent-experimentation);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .talk-title {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .talk:hover .talk-title {
+    color: var(--maw-accent-engineering);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .talk-summary {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .meta {
+    color: var(--maw-text-secondary);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+
+  /* CV access (102:903 mobile, 102:832 desktop). */
+  .cv-margin {
+    max-width: calc(var(--maw-content-max) + 2 * var(--maw-margin));
+    margin-inline: auto;
+    padding: 0 var(--maw-margin) var(--maw-space-48);
+  }
+  .cv-access {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-24);
+    padding: var(--maw-space-32);
+    background: var(--maw-bg-deep);
+    border: 1px solid var(--maw-border-decor);
+  }
+  .cv-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-8);
+  }
+  .cv-kicker {
+    color: var(--maw-text-muted);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  .cv-text h2 {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .cv-deck {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .cv-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--maw-space-12);
+  }
+
+  /* Publication row, desktop (26:107). */
+  @media (min-width: 900px) {
+    .talk {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-32);
+      box-sizing: border-box;
+      min-height: 80px;
+      padding: 24px 0 0; /* Figma fixes the row at 80 px; the body runs into the bottom padding */
+    }
+    .bar {
+      display: block;
+      flex: none;
+      width: 4px;
+      height: 31px; /* 26:108 */
+      background: var(--maw-text-secondary);
+    }
+    .kind {
+      flex: none;
+      width: 200px;
+      color: var(--maw-text-secondary);
+    }
+    .body {
+      flex: 1 0 0;
+      min-width: 1px;
+    }
+    .meta {
+      flex: none;
+      width: 240px;
+      text-align: right;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .head {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-64);
+      padding-block: var(--maw-space-64);
+    }
+    .portrait {
+      width: 300px;
+      height: 300px;
+    }
+    .head-text {
+      flex: 1 0 0;
+    }
+    h1 {
+      font-size: 48px;
+      line-height: 50px;
+    }
+    .lede {
+      font-size: 20px;
+      line-height: 30px;
+    }
+
+    .experience {
+      gap: var(--maw-space-48);
+      padding: 0 var(--maw-margin) var(--maw-space-96);
+    }
+    .role {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-32);
+      padding-block: var(--maw-space-24);
+    }
+    .dates {
+      flex: none;
+      width: 240px;
+    }
+    .who {
+      flex: none;
+      width: 380px;
+    }
+    h3 {
+      font-size: 28px;
+      line-height: 34px;
+    }
+    .summary {
+      display: block;
+      flex: 1 0 0;
+      min-width: 1px;
+      color: var(--maw-text-secondary);
+      font: 400 17px/26px var(--maw-font-body);
+    }
+    .cv-action {
+      display: flex;
+      align-items: center;
+      gap: var(--maw-space-24);
+    }
+    .cv-action :global(.maw-btn) {
+      width: auto;
+    }
+    .education {
+      display: block;
+      color: var(--maw-text-secondary);
+      font: 400 15px/22px var(--maw-font-body);
+    }
+
+    .talks {
+      padding-bottom: var(--maw-space-96);
+    }
+    .cv-margin {
+      padding-bottom: var(--maw-space-96);
+    }
+    .cv-access {
+      flex-direction: row;
+      align-items: center;
+    }
+    .cv-text {
+      flex: 1 0 0;
+      min-width: 1px;
+    }
+    .cv-text h2 {
+      font-size: 28px;
+      line-height: 34px;
+    }
+    .cv-buttons {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+</style>

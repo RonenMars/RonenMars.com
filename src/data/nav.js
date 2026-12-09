@@ -5,7 +5,7 @@
 export const destinations = [
   { id: 'projects', label: 'Projects', href: '/projects/' },
   { id: 'writing', label: 'Writing', href: '/blog/' },
-  { id: 'experience', label: 'Experience', href: '/#experience' },
+  { id: 'experience', label: 'Experience', href: '/about/' },
 ];
 
 export const resume = { href: '/Ronen_Mars_CV_frontend-upgraded.pdf', label: 'Download résumé' };

@@ -41,6 +41,7 @@ const Tag = href ? 'a' : 'button';
   }
 
   .maw-btn-primary {
+    border: 0; /* 24:25 has no stroke: 48 px high, not 50 */
     background: var(--maw-button-primary-bg);
     color: var(--maw-button-primary-fg);
   }
@@ -79,7 +80,7 @@ const Tag = href ? 'a' : 'button';
   }
   .maw-btn-primary:disabled {
     background: var(--maw-bg-panel);
-    border-color: var(--maw-border-decor);
+    border: 1px solid var(--maw-border-decor);
   }
   .maw-btn-secondary:disabled {
     border-color: var(--maw-border-decor);
