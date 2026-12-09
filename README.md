@@ -15,6 +15,8 @@ Astro builds static HTML with no hydrated islands. The design is Mars Agentic Wo
 | `npm run check` | Type-check `.astro`, `.ts` and JSDoc-typed `.jsx` (`astro check`) |
 | `npm run lint` | Lint JS, JSX and TS with oxlint (it does not read `.astro` files) |
 | `npm run new-post -- <slug> "Title"` | Create `src/content/blog/<slug>/index.md` as a draft with valid frontmatter |
+| `npm run cv:pdf` | Rebuild `public/Ronen_Mars_CV_frontend-upgraded.pdf` from `src/data/cv.js` (needs Chrome; the tool lives in `tools/cv-pdf/`) |
+| `npm run cv:dev` | Open the CV page in the browser with live reload at http://localhost:5173 (the same page `cv:pdf` prints) |
 
 ## Routes
 

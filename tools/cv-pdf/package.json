@@ -1,0 +1,18 @@
+{
+  "name": "cv-pdf",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "export": "vite build && node export-pdf.mjs"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "puppeteer-core": "^24",
+    "vite": "^6.0.0"
+  }
+}
