@@ -11,7 +11,8 @@
     "lint": "oxlint",
     "new-post": "node scripts/new-post.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "cv:pdf": "npm --prefix tools/cv-pdf ci && npm --prefix tools/cv-pdf run export"
+    "cv:pdf": "(test -d tools/cv-pdf/node_modules || npm --prefix tools/cv-pdf ci) && npm --prefix tools/cv-pdf run export",
+    "cv:dev": "(test -d tools/cv-pdf/node_modules || npm --prefix tools/cv-pdf ci) && npm --prefix tools/cv-pdf run dev -- --open"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
