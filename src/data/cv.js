@@ -1,6 +1,14 @@
 // Real CV content, ported from ../react-cv/src/cv/data.frontend-upgraded.js
 // (same career facts, reshaped for the console-landing layout).
 
+// Whole years since the first job (Dec 2016, CDI-Negev), counted from its start month.
+// Evaluated at build time, so the number moves up on the first deploy after the anniversary.
+const careerStart = { year: 2016, month: 12 };
+const now = new Date();
+export const yearsOfExperience = Math.floor(
+  ((now.getFullYear() - careerStart.year) * 12 + (now.getMonth() + 1 - careerStart.month)) / 12,
+);
+
 export const contact = {
   name: 'Ronen Mars',
   location: 'Rishon LeZion, Israel',
@@ -12,14 +20,14 @@ export const contact = {
 };
 
 export const identity = {
-  role: 'SENIOR SOFTWARE ENGINEER · 10+ YRS',
+  role: `SENIOR SOFTWARE ENGINEER · ${yearsOfExperience}+ YRS`,
   headline: 'AI-Native, Frontend-Oriented Full-Stack',
   tagline:
     "Builds the frontend layer of AI-native products - architecture, design systems and product UI - and maintains open-source developer tooling running on iOS, Android, web, desktop and IDE clients.",
 };
 
 export const summary = [
-  'Senior Frontend Engineer with 10+ years owning frontend architecture, design systems and component platforms - from greenfield products to enterprise-scale modernization. React and TypeScript at the core, backed by production reach into Node.js, Go and PostgreSQL when a feature needs the whole stack.',
+  `Senior Frontend Engineer with ${yearsOfExperience}+ years owning frontend architecture, design systems and component platforms - from greenfield products to enterprise-scale modernization. React and TypeScript at the core, backed by production reach into Node.js, Go and PostgreSQL when a feature needs the whole stack.`,
   'A record of setting technical direction, hiring and mentoring engineers, and shipping to production. Believes in engineering as a craft - documentation standards, developer experience and integrating AI workflows to accelerate delivery.',
 ];
 
