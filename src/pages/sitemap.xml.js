@@ -6,6 +6,7 @@ export async function GET({ site }) {
   const posts = await getPosts({ includeDrafts: false });
   const urls = [
     { loc: '/' },
+    { loc: '/about/' },
     { loc: '/workshop/' },
     { loc: '/projects/' },
     ...projects.map((p) => ({ loc: projectUrl(p) })),

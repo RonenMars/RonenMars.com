@@ -4,7 +4,7 @@
 export const destinations = [
   { id: 'projects', label: 'Projects', href: '/projects/' },
   { id: 'writing', label: 'Writing', href: '/blog/' },
-  { id: 'experience', label: 'Experience', href: '/#experience' },
+  { id: 'experience', label: 'Experience', href: '/about/' },
   { id: 'workshop', label: 'Workshop', href: '/workshop/' },
 ];
 
