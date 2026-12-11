@@ -10,6 +10,8 @@ import threadbaseDarkDesktop from '../assets/projects/threadbase-dark-desktop.pn
 import threadbaseDarkMobile from '../assets/projects/threadbase-dark-mobile.png';
 import gittyDarkDesktop from '../assets/projects/gitty-dark-desktop.png';
 import gittyDarkMobile from '../assets/projects/gitty-dark-mobile.png';
+import tmuxDarkDesktop from '../assets/projects/tmux-ai-necromancer-dark-desktop.png';
+import tmuxDarkMobile from '../assets/projects/tmux-ai-necromancer-dark-mobile.png';
 import omhDarkDesktop from '../assets/projects/one-more-highlight-dark-desktop.png';
 import omhLightDesktop from '../assets/projects/one-more-highlight-light-desktop.png';
 import omhDarkMobile from '../assets/projects/one-more-highlight-dark-mobile.png';
@@ -47,6 +49,7 @@ const bySlug = Object.fromEntries(cvProjects.map((p) => [p.name, p]));
 
 const threadbase = { capturedAt: '2026-12-07', source: 'https://threadbase.sh' };
 const gitty = { capturedAt: '2026-12-07', source: 'https://gittykit.dev' };
+const tmux = { capturedAt: '2026-12-11T03:19Z', source: 'https://tmux-ai-necromancer.vercel.app' };
 const omh = { capturedAt: '2026-12-07T20:11Z', source: 'https://one-more-highlight.vercel.app' };
 
 export const projects: Project[] = [
@@ -206,7 +209,20 @@ export const projects: Project[] = [
       { label: 'Code', href: 'https://github.com/RonenMars/tmux-ai-necromancer' },
       { label: 'Live', href: 'https://tmux-ai-necromancer.vercel.app' },
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        viewport: 'desktop',
+        alt: 'tmux-ai-necromancer home page: "Bring your dead coding agents back to life." with Install Plugin and View on GitHub buttons and a terminal restoring a Claude session.',
+        dark: { src: tmuxDarkDesktop, ...tmux },
+        light: { fallback: 'dark', reason: 'tmux-ai-necromancer.vercel.app is dark-only (checked 2026-12-11)' },
+      },
+      {
+        viewport: 'mobile',
+        alt: 'tmux-ai-necromancer home page on a phone.',
+        dark: { src: tmuxDarkMobile, ...tmux },
+        light: { fallback: 'dark', reason: 'tmux-ai-necromancer.vercel.app is dark-only (checked 2026-12-11)' },
+      },
+    ],
     caseStudy: {
       problem:
         'Repeated tmux crashes ended several live Claude Code sessions at once, with no way to get them back.',

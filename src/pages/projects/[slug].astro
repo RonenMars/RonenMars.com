@@ -263,6 +263,11 @@ const jsonLd = {
     align-items: flex-start;
     gap: var(--maw-space-8);
   }
+  .links :global(.maw-btn-link) {
+    max-width: 100%;
+    white-space: normal; /* a long host such as tmux-ai-necromancer.vercel.app wraps at 320 px */
+    overflow-wrap: anywhere;
+  }
 
   /* Preview. */
   .preview {
