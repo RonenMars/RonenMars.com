@@ -1,5 +1,5 @@
 import { getPosts, postUrl } from '../lib/blog';
-import { projects, projectUrl } from '../data/projects.js';
+import { projects, projectUrl } from '../data/projects';
 
 // Published pages only, on every build: drafts never reach the sitemap.
 export async function GET({ site }) {

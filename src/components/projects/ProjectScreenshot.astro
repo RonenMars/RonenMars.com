@@ -1,0 +1,38 @@
+---
+// Project screenshot (Figma 98:948): one authentic capture per theme, following the effective MAW theme.
+// Only one image shows per theme; the other is display:none and lazy, so it is neither fetched nor announced.
+// A documented fallback (no light theme in the product) renders the dark capture alone, with no switch.
+import { Image } from 'astro:assets';
+import type { ProjectScreenshot } from '../../data/projects';
+
+interface Props {
+  shot: ProjectScreenshot;
+  sizes: string;
+  class?: string;
+}
+const { shot, sizes, class: className } = Astro.props;
+const widths = shot.viewport === 'desktop' ? [430, 860, 1344, 1440] : [260, 520, 780];
+const light = 'src' in shot.light ? shot.light : null;
+---
+
+<div class:list={['maw-shot', className]}>
+  <Image class:list={[light && 'shot-dark']} src={shot.dark.src} alt={shot.alt} widths={widths} sizes={sizes} />
+  {light && <Image class="shot-light" src={light.src} alt={shot.alt} widths={widths} sizes={sizes} />}
+</div>
+
+<style>
+  .maw-shot {
+    overflow: hidden;
+    background: var(--maw-bg-deep);
+    border: 1px solid var(--maw-border-decor);
+  }
+  .maw-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  :global(html[data-theme='light']) .shot-dark,
+  :global(html:not([data-theme='light'])) .shot-light {
+    display: none;
+  }
+</style>
