@@ -1,29 +1,81 @@
 ---
+// Homepage, built strictly from Figma: 1440 `24:103`, 1280 `28:363`, 768 `28:622`, 390 `27:126`, 320 `28:184`.
+// The 390/768 layout holds below 1280 (768 adds its margins and two-column rows); the 1440 layout from 1280 up.
+// Copy is Figma's, including where a frame shortens it (role line, one tech line, one summary).
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Hero from '../components/home/Hero.astro';
-import FeaturedProjects from '../components/home/FeaturedProjects.astro';
-import About from '../components/home/About.astro';
-import Experience from '../components/home/Experience.astro';
-import Stack from '../components/home/Stack.astro';
-import Writing, { type Topic } from '../components/home/Writing.astro';
-import Source from '../components/home/Source.astro';
-import Beyond from '../components/home/Beyond.astro';
-import Contact from '../components/home/Contact.astro';
-import { contact, identity, writing } from '../data/cv.js';
-import { getPosts, postUrl, formatDate, readingMinutes } from '../lib/blog';
-import '../styles/home.css';
+import Wordmark from '../components/brand/Wordmark.astro';
+import Button from '../components/ui/Button.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import BrowserFrame from '../components/home/BrowserFrame.astro';
+import { projects } from '../data/projects.js';
+import { contact, identity, jobs, education, upstream, writing, talks } from '../data/cv.js';
+import { resume } from '../data/nav.js';
+import heroPhoto from '../assets/home/hero-skyscraper.jpg';
+import threadbaseCapture from '../assets/projects/threadbase-dark-desktop.png';
+import gittyCapture from '../assets/projects/gitty-dark-desktop.png';
+import omhCapture from '../assets/projects/one-more-highlight-dark-desktop.png';
 
-const posts = await getPosts();
-const topics: Topic[] = [
-  ...posts.map((post) => ({
-    title: post.data.title,
-    description: post.data.description,
-    href: postUrl(post),
-    meta: `${formatDate(post.data.pubDate)} · ${readingMinutes(post.body)} min read`,
-    draft: post.data.draft,
+const linkLabel = (label: string) => (label === 'Live' ? 'Live site' : label);
+const pick = (slug: string) => projects.find((p) => p.slug === slug)!;
+
+// Selected work (25:34 desktop, 27:152 mobile). Figma lists Live site before Code here.
+const built = [
+  { slug: 'threadbase', index: '01', url: 'threadbase.sh', capture: threadbaseCapture },
+  { slug: 'gitty', index: '02', url: 'gittykit.dev', capture: gittyCapture },
+  { slug: 'one-more-highlight', index: '03', url: 'one-more-highlight.vercel.app', capture: omhCapture },
+].map(({ slug, index, url, capture }) => {
+  const p = pick(slug);
+  return { ...p, url, capture, label: `${index} · ${p.kind} · ${p.year}`, links: [...p.links].reverse() };
+});
+const [lead] = built;
+
+// On the bench (26:150), as on /workshop/.
+const bench = [
+  { slug: 'tmux-ai-necromancer', index: '04', kind: 'Open source' },
+  { slug: 'pockedev', index: '05', kind: 'iOS app' },
+].map(({ slug, index, kind }) => {
+  const p = pick(slug);
+  return { ...p, label: `${index} · ${kind} · ${p.year}` };
+});
+
+// Written down (26:206 desktop, 27:234 mobile).
+const publications = [
+  {
+    kind: 'External publication',
+    talk: false,
+    title: writing.title,
+    summary: writing.description,
+    summaryShort:
+      'A pragmatic guide for senior engineers on profiling React applications and utilizing browser APIs for smoother interactions.',
+    meta: 'Medium ↗',
+    href: writing.href,
+  },
+  ...talks.map((t) => ({
+    kind: 'Engineering talk',
+    talk: true,
+    title: t.label,
+    summary: 'Recorded talk.',
+    summaryShort: 'Recorded talk.',
+    meta: 'YouTube ↗',
+    href: t.href,
   })),
-  { title: writing.title, description: writing.description, href: writing.href, meta: 'Medium · BigPanda Engineering', external: true },
 ];
+
+// Experience (26:241). Summaries are Figma's one-line versions, in the order of `jobs`.
+const summaries = [
+  "Frontend-oriented full-stack engineer on the team behind Port Workflows, the governed automation layer of Port's AI-native developer platform - taking features end to end.",
+  "Owned the company's entire frontend ecosystem - SaaS platform, production AI chatbot and VS Code extension - from architecture and technical direction through delivery, quality and developer experience.",
+  'Drove product features end to end across micro-applications in Vue 2/3, TypeScript, Vuex and Storybook, planning design and architecture together with UI/UX and Product.',
+  'Drove major parts of the AngularJS-to-React modernization of a large-scale enterprise platform.',
+  'Took the iDream Healthy Aging app from concept to App Store and Google Play launch - chose the React Native, Redux and Sagas stack, defined the architecture.',
+];
+const roles = jobs.map((j, i) => ({ ...j, summary: summaries[i] }));
+
+const proposition =
+  'Builds the frontend layer of AI-native products — architecture, design systems and product UI — and maintains open-source developer tooling running on iOS, Android, web, desktop and IDE clients.';
+const workshopProposition =
+  'Mars Agentic Workshop is Ronen Mars’s independent engineering workshop — a place to build open-source developer tools, experiment with AI and explore new approaches to software engineering.';
 
 const description = `${contact.name}, Senior Software Engineer. ${identity.tagline}`;
 const jsonLd = {
@@ -39,16 +91,869 @@ const jsonLd = {
 
 <SiteLayout title="Ronen Mars — Senior Software Engineer" description={description} jsonLd={jsonLd} current="home">
   <main id="main">
-    <Hero />
-    <About />
-    <Experience />
-    <Stack />
-    <FeaturedProjects />
-    <Writing topics={topics.slice(0, 3)} total={topics.filter((t) => !t.draft).length} />
-    <Source />
-    <div class="wrap duo">
-      <Beyond />
-      <Contact />
-    </div>
+    {/* Hero (24:124 desktop, 28:624 768, 27:136 mobile). */}
+    <section class="hero">
+      <div class="hero-text">
+        <p class="role">
+          <span class="wide">Ronen Mars · Senior software engineer · AI-native, frontend-oriented full-stack</span>
+          <span class="narrow">Ronen Mars · AI native software engineer</span>
+        </p>
+        <div class="hero-name"><Wordmark variant="hero" /></div>
+        <p class="proposition">{proposition}</p>
+        <div class="actions">
+          <Button kind="primary" href="/projects/">Explore projects</Button>
+        </div>
+        <p class="prompt wide">
+          <span class="ps">ronen@maw:~$</span>
+          <span>whoami</span>
+          <span class="cursor" aria-hidden="true"></span>
+          <span class="illustrative">· illustrative</span>
+        </p>
+        <p class="tagline">“Where engineering meets experimentation.”</p>
+      </div>
+      <figure class="hero-photo">
+        <Image
+          src={heroPhoto}
+          alt="Portrait of Ronen Mars"
+          widths={[390, 704, 768]}
+          sizes="(min-width: 1280px) 420px, 100vw"
+          loading="eager"
+        />
+        <figcaption class="wide">
+          RONEN MARS — natural blue streak, unretouched. Mono + blue grade is a derived crop of the original.
+        </figcaption>
+      </figure>
+    </section>
+
+    {/* Built, shipped, maintained (25:34 desktop, 28:638 768, 27:152 mobile). */}
+    <section class="sec" aria-labelledby="built-title">
+      <hr class="rule" />
+      <SectionHeader
+        id="built-title"
+        index="01 / SELECTED WORK"
+        title="Built, shipped, maintained."
+        deck="Developer tools, open source and experiments I built to solve real problems."
+      />
+      <div class="narrow">
+        <BrowserFrame url={lead.url} src={lead.capture} alt={`${lead.name} website, product capture`} />
+      </div>
+      <ul class="built" role="list">
+        {
+          built.map((p, i) => (
+            <li class:list={['work', { feature: i === 0 }]}>
+              <div class="shot wide">
+                <BrowserFrame url={p.url} src={p.capture} alt={`${p.name} website, product capture`} />
+              </div>
+              <div class="work-text">
+                <p class="kind">{p.label}</p>
+                <h3>{p.name}</h3>
+                <p class="summary">{p.summary}</p>
+                {i === 0 && (
+                  <ul class="highlights wide" role="list">
+                    {p.highlights.map((h) => (
+                      <li>{h}</li>
+                    ))}
+                  </ul>
+                )}
+                <p class="tech">
+                  {p.slug === 'one-more-highlight' ? (
+                    <>
+                      {p.tech.slice(0, 3).join(' · ')}
+                      <span class="wide">{` · ${p.tech.slice(3).join(' · ')}`}</span>
+                    </>
+                  ) : (
+                    p.tech.join(' · ')
+                  )}
+                </p>
+                <div class="links">
+                  {p.links.map((l) => (
+                    <Button kind="link" href={l.href}>
+                      {linkLabel(l.label)}
+                    </Button>
+                  ))}
+                </div>
+                {i === 0 && <p class="note wide">Product capture: threadbase.sh at 1440 px (raster).</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* On the bench (26:150 desktop, 27:202 mobile). */}
+    <section class="sec" aria-labelledby="bench-title">
+      <hr class="rule" />
+      <SectionHeader
+        id="bench-title"
+        index="02 / EXPERIMENTS"
+        title="On the bench."
+        deck="Smaller tools and contributions to other people’s projects."
+      />
+      <div class="columns">
+        <ul class="rows" role="list">
+          {
+            bench.map((p) => (
+              <li class="work">
+                <div class="work-text">
+                  <p class="kind">{p.label}</p>
+                  <h3>{p.name}</h3>
+                  <p class="summary">{p.summary}</p>
+                  <p class="tech">{p.tech.join(' · ')}</p>
+                  <div class="links">
+                    {p.links.map((l) => (
+                      <Button kind="link" href={l.href}>
+                        {linkLabel(l.label)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="terminal wide">
+          <div class="bar">
+            <p>~/maw/upstream</p>
+            <p class="flag">OPTIONAL · ILLUSTRATIVE OUTPUT</p>
+          </div>
+          <div class="body">
+            <p class="line"><span class="ps">ronen@maw:~$</span> <span>git log upstream</span></p>
+            {
+              upstream.map((c) => (
+                <div class="commit">
+                  <p class="line">
+                    <span class="sha">{c.sha}</span> <span class="proj">{c.project}</span>
+                  </p>
+                  <p>{c.summary}</p>
+                </div>
+              ))
+            }
+          </div>
+          <div class="alt">
+            <p>No terminal? Same content as a plain list.</p>
+            <Button kind="link" href="#upstream-list">View contributions</Button>
+          </div>
+        </div>
+
+        <section class="plain" id="upstream-list" aria-labelledby="upstream-title">
+          <h3 id="upstream-title">Upstream contributions</h3>
+          {upstream.map((c) => <p class="plain-line">{`${c.sha}  ${c.project} — ${c.summary}`}</p>)}
+        </section>
+      </div>
+    </section>
+
+    {/* Workshop band (34:578 desktop, 34:608 768, 34:623 mobile). */}
+    <section class="band" aria-labelledby="workshop-title">
+      <div class="band-inner">
+        <div class="brand">
+          <Wordmark variant="monogram" />
+          <div class="stack-s"><Wordmark size="S" /></div>
+          <div class="stack-m"><Wordmark size="M" /></div>
+        </div>
+        <div class="band-text">
+          <p class="band-kicker">The workshop</p>
+          <h2 id="workshop-title">Mars Agentic Workshop</h2>
+          <p class="band-proposition">{workshopProposition}</p>
+        </div>
+      </div>
+    </section>
+
+    {/* Written down (26:206 desktop, 27:234 mobile). Rows stack below 900 px (Publication row). */}
+    <section class="sec" aria-labelledby="writing-title">
+      <hr class="rule" />
+      <SectionHeader id="writing-title" index="03 / WRITING & TALKS" title="Written down." deck="Articles and talks." />
+      <ul class="pubs" role="list">
+        {
+          publications.map((p) => (
+            <li>
+              <a class:list={['pub', { talk: p.talk }]} href={p.href}>
+                <span class="pub-bar" aria-hidden="true" />
+                <span class="pub-kind">{p.kind}</span>
+                <span class="pub-body">
+                  <span class="pub-title">{p.title}</span>
+                  <span class="pub-summary">
+                    <span class="wide-pub">{p.summary}</span>
+                    <span class="narrow-pub">{p.summaryShort}</span>
+                  </span>
+                </span>
+                <span class="pub-meta">{p.meta}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* Experience (26:241 desktop, 27:261 mobile). */}
+    <section class="sec" aria-labelledby="experience">
+      <hr class="rule" />
+      <SectionHeader id="experience" index="04 / EXPERIENCE" title="Since 2016" deck="Roles, most recent first." />
+      <ol class="timeline" role="list">
+        {
+          roles.map((r) => (
+            <li class="job">
+              <p class="dates">{r.dates}</p>
+              <div class="who">
+                <h3>{r.company}</h3>
+                <p class="title">{r.title}</p>
+              </div>
+              <p class="job-summary wide">{r.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="cv">
+        <Button kind="primary" href={resume.href} download>Download CV</Button>
+        <p class="education wide">
+          {`Education: ${education.degree}, ${education.school}, ${education.dates}.`}
+        </p>
+      </div>
+    </section>
   </main>
 </SiteLayout>
+
+<style>
+  /* Two copies of a few elements where Figma's frames differ: .narrow below 1280, .wide from 1280. */
+  .wide {
+    display: none;
+  }
+
+  .hero,
+  .sec,
+  .band-inner {
+    max-width: calc(var(--maw-content-max) + 2 * var(--maw-margin));
+    margin-inline: auto;
+  }
+
+  /* Hero, mobile and 768 (27:136, 28:624). */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: var(--maw-space-16) var(--maw-margin) var(--maw-space-32);
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .role,
+  .kind,
+  .band-kicker,
+  .dates,
+  .pub-kind,
+  .pub-meta {
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  .role {
+    color: var(--maw-accent-engineering);
+  }
+  /* Scanlines (36:784): a 1 px deep line every 4 px over the name stack. */
+  .hero-name {
+    position: relative;
+  }
+  .hero-name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, var(--maw-bg-deep) 0 1px, transparent 1px 4px);
+    opacity: 0.12;
+  }
+  :global(html[data-theme='light']) .hero-name::after {
+    opacity: 0.06;
+  }
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .hero-name::after {
+      display: none;
+    }
+  }
+  .proposition {
+    color: var(--maw-text-secondary);
+    font: 400 17px/26px var(--maw-font-body);
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--maw-space-12);
+  }
+  .tagline {
+    color: var(--maw-accent-experimentation);
+    font: 400 12px/18px var(--maw-font-mono);
+    letter-spacing: 0.24px;
+  }
+  /* Square on mobile, cropped to leave room above the head (owner's request). */
+  .hero-photo {
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+  .hero-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 57%;
+  }
+
+  /* Sections (27:152 mobile; 25:34 desktop). */
+  .sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-24);
+    padding: var(--maw-space-32) var(--maw-margin) var(--maw-space-48);
+  }
+  .rule {
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--maw-border-decor);
+  }
+
+  /* Project rows (built and bench). */
+  .built,
+  .rows,
+  .pubs,
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .work {
+    padding-block: var(--maw-space-16);
+    border-top: 1px solid var(--maw-border-decor);
+  }
+  .work-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--maw-space-8);
+  }
+  .kind {
+    color: var(--maw-accent-engineering);
+  }
+  h3 {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .work h3 {
+    text-transform: uppercase;
+  }
+  .summary {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .tech,
+  .note {
+    color: var(--maw-text-muted);
+    font: 400 12px/18px var(--maw-font-mono);
+    letter-spacing: 0.24px;
+  }
+  .tech {
+    text-transform: uppercase;
+  }
+  .links {
+    display: flex;
+    gap: 20px;
+  }
+
+  /* Bench plain list (27:230). */
+  .columns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-24);
+  }
+  .plain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-8);
+    padding-top: var(--maw-space-16);
+  }
+  .plain h3 {
+    color: var(--maw-accent-engineering);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+  }
+  .plain-line {
+    color: var(--maw-text-secondary);
+    font: 400 14px/22px var(--maw-font-mono);
+    white-space: pre-wrap;
+  }
+
+  /* Workshop band (34:623 mobile). */
+  .band {
+    background: var(--maw-bg-deep);
+    padding-block: 40px;
+  }
+  .band-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-inline: var(--maw-margin);
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .stack-m {
+    display: none;
+  }
+  .band-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-16);
+  }
+  .band-kicker {
+    color: var(--maw-accent-experimentation);
+  }
+  .band h2 {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: 28px;
+    line-height: 32px;
+    text-transform: uppercase;
+  }
+  .band-proposition {
+    color: var(--maw-text-secondary);
+    font: 400 20px/30px var(--maw-font-body);
+  }
+
+  /* Publication rows, stacked (27:234). */
+  .pub {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block: var(--maw-space-16);
+    border-bottom: 1px solid var(--maw-border-decor);
+    color: inherit;
+    text-decoration: none;
+  }
+  .pub-bar {
+    display: none;
+  }
+  .pub-kind {
+    color: var(--maw-accent-experimentation);
+  }
+  .pub-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pub-title {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .pub-summary {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .wide-pub {
+    display: none;
+  }
+  .pub-meta {
+    color: var(--maw-text-secondary);
+  }
+  .pub:hover .pub-title {
+    color: var(--maw-accent-engineering);
+    text-decoration: underline;
+  }
+  .pub:focus-visible {
+    outline: 2px solid var(--maw-component-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Experience, stacked (27:261). */
+  .job {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-4);
+    padding-block: var(--maw-space-16);
+    border-bottom: 1px solid var(--maw-border-decor);
+  }
+  .dates {
+    color: var(--maw-accent-engineering);
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-4);
+  }
+  .title,
+  .education {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .cv {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 768 (28:622): actions in a row, project rows in two columns. */
+  @media (min-width: 768px) {
+    .hero-photo {
+      aspect-ratio: auto;
+      height: 380px;
+    }
+    .hero-photo img {
+      object-position: 50% 78%;
+    }
+    .actions {
+      flex-direction: row;
+      align-self: flex-start;
+    }
+    .built,
+    .rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--maw-space-32);
+    }
+    .band {
+      padding-block: var(--maw-space-64);
+    }
+    .stack-s {
+      display: none;
+    }
+    .stack-m {
+      display: block;
+    }
+    .band h2 {
+      font-size: 48px;
+      line-height: 50px;
+    }
+  }
+
+  /* Publication row, side by side (26:206). */
+  @media (min-width: 900px) {
+    .pub {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-32);
+      padding-block: var(--maw-space-24);
+    }
+    .pub-bar {
+      display: block;
+      flex: none;
+      align-self: stretch;
+      width: 4px;
+      background: var(--maw-accent-experimentation);
+    }
+    .talk .pub-bar {
+      background: var(--maw-text-secondary);
+    }
+    .pub-kind {
+      flex: none;
+      width: 200px;
+    }
+    .talk .pub-kind {
+      color: var(--maw-text-secondary);
+    }
+    .pub-body {
+      flex: 1 0 0;
+      min-width: 1px;
+    }
+    .pub-meta {
+      flex: none;
+      width: 240px;
+      text-align: right;
+    }
+    .wide-pub {
+      display: inline;
+    }
+    .narrow-pub {
+      display: none;
+    }
+  }
+
+  /* Desktop (24:103 at 1440, 28:363 at 1280). */
+  @media (min-width: 1280px) {
+    .wide {
+      display: revert;
+    }
+    .narrow {
+      display: none;
+    }
+
+    .hero {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-64);
+      padding: var(--maw-space-48) var(--maw-margin) var(--maw-space-96);
+    }
+    .hero-text {
+      flex: 1 0 0;
+      min-width: 1px;
+      gap: var(--maw-space-32);
+    }
+    .proposition {
+      font-size: 20px;
+      line-height: 30px;
+    }
+    .actions {
+      gap: var(--maw-space-16);
+    }
+    .prompt {
+      display: flex;
+      align-items: center;
+      gap: var(--maw-space-8);
+      padding: var(--maw-space-12) var(--maw-space-16);
+      border: 1px solid var(--maw-border-decor);
+      color: var(--maw-text-primary);
+      font: 400 14px/22px var(--maw-font-mono);
+      white-space: nowrap;
+    }
+    .ps {
+      color: var(--maw-accent-engineering);
+    }
+    .cursor {
+      width: 9px;
+      height: 18px;
+      background: var(--maw-accent-experimentation);
+    }
+    .illustrative {
+      color: var(--maw-text-muted);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .hero-photo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--maw-space-12);
+      flex: none;
+      width: 420px;
+      height: auto;
+    }
+    .hero-photo img {
+      height: 560px;
+      object-position: 50% 50%;
+    }
+    figcaption {
+      color: var(--maw-text-muted);
+      font: 400 12px/18px var(--maw-font-mono);
+      letter-spacing: 0.24px;
+    }
+
+    .sec {
+      gap: var(--maw-space-48);
+      padding: 0 var(--maw-margin) var(--maw-space-96);
+    }
+
+    /* Feature row and asymmetric compact pair (25:34). */
+    .built {
+      column-gap: var(--maw-space-48);
+      row-gap: var(--maw-space-48);
+    }
+    .built .work {
+      display: flex;
+      flex-direction: column;
+      gap: var(--maw-space-16);
+      padding: 0;
+      border: 0;
+    }
+    .built .work-text {
+      gap: var(--maw-space-16);
+    }
+    .built .feature {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--maw-space-48);
+    }
+    .feature .shot {
+      flex: none;
+      width: 760px;
+    }
+    .feature .work-text {
+      flex: 1 0 0;
+      min-width: 1px;
+    }
+    .built .work:last-child {
+      padding-top: var(--maw-space-96);
+    }
+    .feature .kind {
+      color: var(--maw-accent-experimentation);
+    }
+    .feature h3 {
+      font-weight: 800;
+      font-stretch: 125%;
+    }
+    .feature .tech {
+      display: none;
+    }
+    .highlights {
+      display: flex;
+      flex-direction: column;
+      gap: var(--maw-space-8);
+      list-style: none;
+      padding: 0;
+      color: var(--maw-text-primary);
+      font: 400 15px/22px var(--maw-font-body);
+    }
+    .highlights li::before {
+      content: '▸ ';
+    }
+    .built h3,
+    .rows h3 {
+      font-size: 28px;
+      line-height: 34px;
+    }
+    .built .feature h3 {
+      font-size: 40px;
+      line-height: 44px;
+    }
+    .built .summary,
+    .rows .summary {
+      font-size: 17px;
+      line-height: 26px;
+    }
+    .links {
+      gap: var(--maw-space-24);
+    }
+
+    /* Bench, as on /workshop/ (102:649). */
+    .columns {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--maw-space-48);
+    }
+    .rows {
+      display: block;
+      flex: 1 0 0;
+      min-width: 1px;
+    }
+    .rows .work {
+      padding-block: var(--maw-space-32);
+    }
+    .rows .work-text {
+      gap: var(--maw-space-12);
+    }
+    .plain {
+      display: none;
+    }
+    .plain:target {
+      display: flex;
+      flex-basis: 100%;
+    }
+    .terminal {
+      display: flex;
+      flex-direction: column;
+      flex: none;
+      width: 620px;
+      background: var(--maw-bg-deep);
+      border: 1px solid var(--maw-border-control);
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--maw-space-12);
+      padding: var(--maw-space-12) var(--maw-space-16);
+      background: var(--maw-bg-panel);
+      color: var(--maw-text-secondary);
+      font: 400 12px/18px var(--maw-font-mono);
+      letter-spacing: 0.24px;
+    }
+    .flag,
+    .sha {
+      color: var(--maw-accent-experimentation);
+    }
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--maw-space-12);
+      padding: var(--maw-space-24);
+      color: var(--maw-text-primary);
+      font: 400 14px/22px var(--maw-font-mono);
+    }
+    .line {
+      display: flex;
+      gap: var(--maw-space-12);
+      white-space: nowrap;
+    }
+    .commit {
+      display: flex;
+      flex-direction: column;
+      gap: var(--maw-space-4);
+    }
+    .proj {
+      color: var(--maw-accent-engineering);
+    }
+    .alt {
+      display: flex;
+      align-items: center;
+      gap: var(--maw-space-16);
+      padding: var(--maw-space-16) var(--maw-space-24);
+      border-top: 1px solid var(--maw-border-decor);
+      color: var(--maw-text-secondary);
+      font: 400 15px/22px var(--maw-font-body);
+      white-space: nowrap;
+    }
+
+    /* Workshop band (34:578). */
+    .band {
+      padding-block: var(--maw-space-96);
+    }
+    .band-inner {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-64);
+    }
+    .brand {
+      flex: none;
+      width: 360px;
+    }
+    .band-text {
+      flex: 1 0 0;
+      min-width: 1px;
+    }
+
+    /* Experience rows (26:241). */
+    .job {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-32);
+      padding-block: var(--maw-space-24);
+    }
+    .dates {
+      flex: none;
+      width: 240px;
+    }
+    .who {
+      flex: none;
+      width: 380px;
+    }
+    .job h3 {
+      font-size: 28px;
+      line-height: 34px;
+    }
+    .job-summary {
+      flex: 1 0 0;
+      min-width: 1px;
+      color: var(--maw-text-secondary);
+      font: 400 17px/26px var(--maw-font-body);
+    }
+    .cv {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--maw-space-24);
+    }
+    .education {
+      white-space: nowrap;
+    }
+  }
+</style>

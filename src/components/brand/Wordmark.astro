@@ -3,8 +3,8 @@
 // Logotype exception (D4): this is the only component that reads --maw-brand-wordmark-*, and every
 // root it renders carries [data-logotype]. Live text, never an image.
 interface Props {
-  /** stack: MARS / AGENTIC / WORKSHOP on three lines. lockup: the M5 monogram plus the name on one line (nav). monogram: the M5 monogram alone, 64 px (96 from 1280, Figma 24:4 / 102:642). */
-  variant?: 'stack' | 'lockup' | 'monogram';
+  /** stack: MARS / AGENTIC / WORKSHOP on three lines. hero: the homepage h1, RONEN / MARS / AGENTIC / WORKSHOP (L1 stack 24:124 and its widths). lockup: the M5 monogram plus the name on one line (nav). monogram: the M5 monogram alone, 64 px (96 from 1280, Figma 24:4 / 102:642). */
+  variant?: 'stack' | 'hero' | 'lockup' | 'monogram';
   /** Stack sizes: S 20, M 40, L 72 (24:23); XL is the footer: 34 at 320, 44 at 390, 72 at 768, 80 at 1280, 96 at 1440 (28:288, 27:292, 28:726, 28:512, 26:284). */
   size?: 'S' | 'M' | 'L' | 'XL';
 }
@@ -12,7 +12,12 @@ const { variant = 'stack', size = 'L' } = Astro.props;
 ---
 
 {
-  variant !== 'stack' ? (
+  variant === 'hero' ? (
+    <h1 class="wm-stack wm-hero" data-logotype>
+      <span class="wm-ronen">Ronen</span> <span class="wm-mars">Mars</span> <span class="wm-agentic">Agentic</span>{' '}
+      <span class="wm-workshop">Workshop</span>
+    </h1>
+  ) : variant !== 'stack' ? (
     <span class:list={[variant === 'lockup' ? 'wm-lockup' : 'wm-mono']} data-logotype>
       {/* Brand/M5 monogram 24:4; the M follows the MARS colour so it reads on both themes (105:3292). */}
       <svg class="wm-monogram" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -37,6 +42,9 @@ const { variant = 'stack', size = 'L' } = Astro.props;
 }
 
 <style>
+  .wm-ronen {
+    color: var(--maw-brand-wordmark-ronen);
+  }
   .wm-mars {
     color: var(--maw-brand-wordmark-mars);
   }
@@ -98,6 +106,35 @@ const { variant = 'stack', size = 'L' } = Astro.props;
     .wm-XL {
       font-size: 96px;
       line-height: 90px;
+    }
+  }
+
+  /* Hero L1 stack, one size per Figma frame: 320 36/34 (28:189), 390 44/42 (27:136), 768 84/80 (28:627), 1280 88/80 (28:369), 1440 104/94 (24:124). */
+  .wm-hero {
+    font-size: 36px;
+    line-height: 34px;
+  }
+  @media (min-width: 390px) {
+    .wm-hero {
+      font-size: 44px;
+      line-height: 42px;
+    }
+  }
+  @media (min-width: 768px) {
+    .wm-hero {
+      font-size: 84px;
+      line-height: 80px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .wm-hero {
+      font-size: 88px;
+    }
+  }
+  @media (min-width: 1440px) {
+    .wm-hero {
+      font-size: 104px;
+      line-height: 94px;
     }
   }
 
