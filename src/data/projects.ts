@@ -1,21 +1,64 @@
 // Project library and case studies. The facts come from `projects` in cv.js (the content
-// source of truth); this file only adds a slug, links, highlights and the case-study
+// source of truth); this file only adds a slug, links, facts, screenshots and the case-study
 // sections, each restated from those facts. Nothing here is a metric or a quote.
 // A case-study section with no text is left out of the page, so missing owner input
-// (`differently`) shows as an omission, never as filler.
+// shows as an omission, never as filler. A fact with no value (licence, status) is left out too.
+// Order is the /projects/ order (Figma 101:546): the three featured projects, then the rest.
+import type { ImageMetadata } from 'astro';
 import { projects as cvProjects } from './cv.js';
+import threadbaseDarkDesktop from '../assets/projects/threadbase-dark-desktop.png';
+import threadbaseDarkMobile from '../assets/projects/threadbase-dark-mobile.png';
+import gittyDarkDesktop from '../assets/projects/gitty-dark-desktop.png';
+import gittyDarkMobile from '../assets/projects/gitty-dark-mobile.png';
+import omhDarkDesktop from '../assets/projects/one-more-highlight-dark-desktop.png';
+import omhLightDesktop from '../assets/projects/one-more-highlight-light-desktop.png';
+import omhDarkMobile from '../assets/projects/one-more-highlight-dark-mobile.png';
+import omhLightMobile from '../assets/projects/one-more-highlight-light-mobile.png';
+
+export type Link = { label: 'Code' | 'Live'; href: string };
+
+/** One authentic capture (gate-4 SCREENSHOT-ASSET-INVENTORY.md); never recoloured. */
+export type ScreenshotVariant = { src: ImageMetadata; capturedAt: string; source: string };
+
+/** A light capture, or the documented fallback to the dark one for a product with no light theme. */
+export type ProjectScreenshot = {
+  viewport: 'desktop' | 'mobile';
+  alt: string;
+  dark: ScreenshotVariant;
+  light: ScreenshotVariant | { fallback: 'dark'; reason: string };
+};
+
+export type Project = (typeof cvProjects)[number] & {
+  slug: string;
+  kind: string;
+  year: string;
+  role: string;
+  summary: string;
+  highlights: string[];
+  featured?: boolean;
+  licence?: string;
+  status?: string;
+  links: Link[];
+  screenshots: ProjectScreenshot[];
+  caseStudy: { problem: string; build: string[]; outcome: string; differently: string };
+};
 
 const bySlug = Object.fromEntries(cvProjects.map((p) => [p.name, p]));
 
-/** @typedef {{ label: string; href: string }} Link */
+const threadbase = { capturedAt: '2026-12-07', source: 'https://threadbase.sh' };
+const gitty = { capturedAt: '2026-12-07', source: 'https://gittykit.dev' };
+const omh = { capturedAt: '2026-12-07T20:11Z', source: 'https://one-more-highlight.vercel.app' };
 
-export const projects = [
+export const projects: Project[] = [
   {
     ...bySlug['Threadbase'],
     slug: 'threadbase',
     kind: 'Open source',
     year: '2026 — Present',
     role: 'Creator',
+    featured: true,
+    licence: 'MIT',
+    status: 'iOS in a public TestFlight beta; Android in a Google Play beta',
     summary:
       'An open-source (MIT) suite that streams and remote-controls live Claude Code and Codex sessions from your own machines to your phone.',
     highlights: [
@@ -27,7 +70,20 @@ export const projects = [
       { label: 'Code', href: 'https://github.com/RonenMars/threadbase-mobile' },
       { label: 'Live', href: 'https://threadbase.sh/' },
     ],
-    art: { color: 'var(--orange)', icon: /** @type {const} */ ('terminal') },
+    screenshots: [
+      {
+        viewport: 'desktop',
+        alt: 'threadbase.sh home page: "Find what your agents already solved." above a session-search demo.',
+        dark: { src: threadbaseDarkDesktop, ...threadbase },
+        light: { fallback: 'dark', reason: 'threadbase.sh renders dark under a light preference (checked 2026-12-07)' },
+      },
+      {
+        viewport: 'mobile',
+        alt: 'threadbase.sh home page on a phone.',
+        dark: { src: threadbaseDarkMobile, ...threadbase },
+        light: { fallback: 'dark', reason: 'threadbase.sh renders dark under a light preference (checked 2026-12-07)' },
+      },
+    ],
     caseStudy: {
       problem:
         'Claude Code and Codex sessions run on your own machines. Following or steering a live session meant being at that machine.',
@@ -48,6 +104,8 @@ export const projects = [
     kind: 'Open source',
     year: '2026',
     role: 'Creator',
+    featured: true,
+    licence: 'MIT',
     summary:
       'A TypeScript library for multi-state text highlighting, for React or with no framework at all.',
     highlights: [
@@ -59,7 +117,20 @@ export const projects = [
       { label: 'Code', href: 'https://github.com/RonenMars/one-more-highlight' },
       { label: 'Live', href: 'https://one-more-highlight.vercel.app/' },
     ],
-    art: { color: 'var(--cyan)', icon: /** @type {const} */ ('writing') },
+    screenshots: [
+      {
+        viewport: 'desktop',
+        alt: 'one-more-highlight home page: the headline "Highlight the same word in three different ways. At the same time." with three highlight colours, and a rendered-output demo below.',
+        dark: { src: omhDarkDesktop, ...omh },
+        light: { src: omhLightDesktop, ...omh },
+      },
+      {
+        viewport: 'mobile',
+        alt: 'one-more-highlight home page on a phone.',
+        dark: { src: omhDarkMobile, ...omh },
+        light: { src: omhLightMobile, ...omh },
+      },
+    ],
     caseStudy: {
       problem:
         'Search results, keywords and rich text often need more than one highlight style at once, with or without React.',
@@ -73,42 +144,13 @@ export const projects = [
     },
   },
   {
-    ...bySlug['tmux-ai-necromancer'],
-    slug: 'tmux-ai-necromancer',
-    kind: 'Open source',
-    year: '2026',
-    role: 'Creator',
-    summary:
-      'A tmux plugin that restores AI coding agent sessions after a crash or reboot.',
-    highlights: [
-      'Autosaves each pane’s agent and session ID in the background',
-      'Restores sessions and resumes each agent',
-      'Adapters for Claude Code, Codex, Cursor Agent and Copilot CLI',
-    ],
-    links: [
-      { label: 'Code', href: 'https://github.com/RonenMars/tmux-ai-necromancer' },
-      { label: 'Live', href: 'https://tmux-ai-necromancer.vercel.app' },
-    ],
-    art: { color: 'var(--green)', icon: /** @type {const} */ ('terminal') },
-    caseStudy: {
-      problem:
-        'Repeated tmux crashes ended several live Claude Code sessions at once, with no way to get them back.',
-      build: [
-        'A pane watcher that pins each agent session ID as soon as the agent starts.',
-        'A background autosave that snapshots every pane without touching the running agent.',
-        'An idempotent restore that recreates sessions and resumes each agent, plus a terminal session viewer.',
-        'One small adapter file per supported agent.',
-      ],
-      outcome: 'Open source under MIT, installable with the tmux plugin manager (TPM).',
-      differently: '',
-    },
-  },
-  {
     ...bySlug['Gitty'],
     slug: 'gitty',
     kind: 'Open source',
     year: '2026',
     role: 'Creator',
+    featured: true,
+    licence: 'MIT',
     summary:
       'A Swift package that wraps libgit2 with an async-first API for iOS and macOS apps.',
     highlights: [
@@ -120,7 +162,20 @@ export const projects = [
       { label: 'Code', href: 'https://github.com/RonenMars/Gitty' },
       { label: 'Live', href: 'https://gittykit.dev' },
     ],
-    art: { color: 'var(--orange)', icon: /** @type {const} */ ('source') },
+    screenshots: [
+      {
+        viewport: 'desktop',
+        alt: 'gittykit.dev home page: "Async-first Git for Swift" with Get started and View on GitHub buttons and a Package.swift snippet.',
+        dark: { src: gittyDarkDesktop, ...gitty },
+        light: { fallback: 'dark', reason: 'gittykit.dev is dark-only (checked 2026-12-07)' },
+      },
+      {
+        viewport: 'mobile',
+        alt: 'gittykit.dev home page on a phone.',
+        dark: { src: gittyDarkMobile, ...gitty },
+        light: { fallback: 'dark', reason: 'gittykit.dev is dark-only (checked 2026-12-07)' },
+      },
+    ],
     caseStudy: {
       problem:
         'Apps that write to real, authenticated repositories need more from a Swift Git library than reading history.',
@@ -130,6 +185,38 @@ export const projects = [
         'A documentation site at gittykit.dev.',
       ],
       outcome: 'Open source under MIT, with a documentation site.',
+      differently: '',
+    },
+  },
+  {
+    ...bySlug['tmux-ai-necromancer'],
+    slug: 'tmux-ai-necromancer',
+    kind: 'Open source',
+    year: '2026',
+    role: 'Creator',
+    licence: 'MIT',
+    summary:
+      'A tmux plugin that restores AI coding agent sessions after a crash or reboot.',
+    highlights: [
+      'Autosaves each pane’s agent and session ID in the background',
+      'Restores sessions and resumes each agent',
+      'Adapters for Claude Code, Codex, Cursor Agent and Copilot CLI',
+    ],
+    links: [
+      { label: 'Code', href: 'https://github.com/RonenMars/tmux-ai-necromancer' },
+      { label: 'Live', href: 'https://tmux-ai-necromancer.vercel.app' },
+    ],
+    screenshots: [],
+    caseStudy: {
+      problem:
+        'Repeated tmux crashes ended several live Claude Code sessions at once, with no way to get them back.',
+      build: [
+        'A pane watcher that pins each agent session ID as soon as the agent starts.',
+        'A background autosave that snapshots every pane without touching the running agent.',
+        'An idempotent restore that recreates sessions and resumes each agent, plus a terminal session viewer.',
+        'One small adapter file per supported agent.',
+      ],
+      outcome: 'Open source under MIT, installable with the tmux plugin manager (TPM).',
       differently: '',
     },
   },
@@ -149,7 +236,7 @@ export const projects = [
     links: [
       { label: 'Code', href: 'https://github.com/RonenMars/pockedev' },
     ],
-    art: { color: 'var(--folder)', icon: /** @type {const} */ ('phone') },
+    screenshots: [],
     caseStudy: {
       problem:
         'Editing a project and pushing it to GitHub from an iPhone alone.',
@@ -176,7 +263,7 @@ export const projects = [
       'VS Code extension bringing the same workflow into the editor',
     ],
     links: [{ label: 'Code', href: 'https://github.com/autokitteh/web-platform' }],
-    art: { color: 'var(--folder)', icon: /** @type {const} */ ('projects') },
+    screenshots: [],
     caseStudy: {
       problem:
         'AutoKitteh, an open-source durable-execution platform where developers write workflows in plain Python, self-hosted or in the cloud, needed its frontend architected from scratch.',
@@ -200,7 +287,7 @@ export const projects = [
     summary: bySlug['iDream'].description,
     highlights: ['Concept to App Store and Google Play launch', 'React Native, Redux and Sagas stack'],
     links: [],
-    art: { color: 'var(--cyan)', icon: /** @type {const} */ ('phone') },
+    screenshots: [],
     caseStudy: {
       problem: 'The iDream Healthy Aging app had to go from concept to App Store and Google Play launch, with no team yet in place.',
       build: [
@@ -214,4 +301,7 @@ export const projects = [
   },
 ];
 
-export const projectUrl = (p) => `/projects/${p.slug}/`;
+export const projectUrl = (p: { slug: string }) => `/projects/${p.slug}/`;
+
+/** The first `n` sentences of a cv.js description: the card shows one, the detail header two (Figma 101:546, 101:862). */
+export const sentences = (text: string, n: number) => text.split(/(?<=\.)\s+/).slice(0, n).join(' ');

@@ -1,13 +1,17 @@
 ---
+// Projects, built strictly from Figma: 1440 `101:546` (section 101:573) and 390 `101:656` (section 101:666), light 105:2455 / 105:2584.
+// There is no frame between the two, so the 390 layout holds below 1280 and the 1440 layout from 1280 up.
+// Copy is Figma's: the cv.js tag, name, the first sentence of the description and the first three tech tags.
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import ProjectCard from '../../components/projects/ProjectCard.astro';
-import ProjectArt from '../../components/projects/ProjectArt.astro';
-import Icon from '../../components/Icon.astro';
-import { projects, projectUrl } from '../../data/projects.js';
+import Button from '../../components/ui/Button.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Tag from '../../components/ui/Tag.astro';
+import ProjectScreenshot from '../../components/projects/ProjectScreenshot.astro';
+import { projects, projectUrl, sentences } from '../../data/projects';
 
-const kinds = [...new Set(projects.map((p) => p.kind))];
-const [featured] = projects;
-const disk = (i: number) => `DISK ${i + 1} OF ${projects.length}`;
+const featured = projects.filter((p) => p.featured);
+const more = projects.filter((p) => !p.featured);
+const desktopShot = (p: (typeof projects)[number]) => p.screenshots.find((s) => s.viewport === 'desktop');
 ---
 
 <SiteLayout
@@ -15,224 +19,181 @@ const disk = (i: number) => `DISK ${i + 1} OF ${projects.length}`;
   description="Projects by Ronen Mars, including Threadbase, one-more-highlight, Gitty and the AutoKitteh web platform, each with a case study."
   current="projects"
 >
-  <main id="main" class="library">
-    <header class="wrap lib-head">
-      <div class="lib-title">
-        <p class="sec-meta">~/projects · {projects.length} items</p>
-        <h1 class="sec-title t1">Projects</h1>
-        <p class="sec-lede">Things I built and shipped, newest first. Each one opens a case study.</p>
-      </div>
+  <main id="main" class="projects">
+    <SectionHeader
+      level={1}
+      index={`PROJECTS · ${projects.length}`}
+      title="BUILT, SHIPPED, MAINTAINED."
+      deck="Developer tools, open source and experiments I built to solve real problems."
+    />
+
+    <ul class="featured" role="list">
       {
-        kinds.length > 1 && (
-          <div class="lib-filters" role="group" aria-label="Filter projects" hidden>
-            <button class="btn" type="button" aria-pressed="true" data-filter="">
-              All ({projects.length})
-            </button>
-            {kinds.map((k) => (
-              <button class="btn" type="button" aria-pressed="false" data-filter={k}>
-                {k}
-              </button>
-            ))}
-          </div>
-        )
+        featured.map((p) => {
+          const shot = desktopShot(p);
+          return (
+            <li class="card">
+              {shot && <ProjectScreenshot shot={shot} sizes="(min-width: 1280px) 426px, calc(100vw - 40px)" />}
+              <p class="meta">{p.tag}</p>
+              <h2 class="card-name">{p.name}</h2>
+              <p class="card-desc">{sentences(p.description, 1)}</p>
+              <div class="tech">
+                {p.tech.slice(0, 3).map((t) => (
+                  <Tag tone="muted">{t}</Tag>
+                ))}
+              </div>
+              <Button kind="link" href={projectUrl(p)}>
+                {p.name} case study
+              </Button>
+            </li>
+          );
+        })
       }
-    </header>
-    <div class="checker lib-checker" aria-hidden="true"></div>
-    <div class="shelf lib-shelf">
-      <div class="wrap">
-        <div class="lib-featured" data-kind={featured.kind}>
-          <ProjectCard project={featured} level={2} disk={disk(0)} badge="Featured" />
-        </div>
-        <div class="lib-more sec-inline">
-          <h2 class="sec-title">More in projects/</h2>
-          <p class="sec-meta">newest first</p>
-        </div>
-        <ul class="lcards" role="list">
-          {
-            projects.map((p, i) => (
-              <li class:list={[i === 0 && 'is-featured']} data-kind={p.kind}>
-                <a class="lcard" href={projectUrl(p)}>
-                  <ProjectArt art={p.art} disk={disk(i)} name={p.name} />
-                  <div class="lc-body">
-                    <h2 class="lc-name">{p.name}</h2>
-                    <span class="lc-meta">
-                      {p.year} · {p.kind}
-                      <Icon name="open" size={16} />
-                    </span>
-                    <span class="lc-desc">{p.summary}</span>
-                  </div>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="lib-status" role="status">{projects.length} items · newest first</p>
-      </div>
-    </div>
+    </ul>
+
+    <section class="more" aria-labelledby="more-title">
+      <h2 class="meta" id="more-title">MORE PROJECTS</h2>
+      <ul class="rows" role="list">
+        {
+          more.map((p) => (
+            <li class="row">
+              <div class="row-meta">
+                <p class="meta">{p.tag}</p>
+                <h3 class="row-name">
+                  <a href={projectUrl(p)}>{p.name}</a>
+                </h3>
+              </div>
+              <p class="row-desc">{sentences(p.description, 1)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </main>
 </SiteLayout>
 
-<script>
-  // Filter chips: show only the projects of one kind. The chips stay hidden without script.
-  const group = document.querySelector<HTMLElement>('.lib-filters');
-  const status = document.querySelector('.lib-status');
-  const more = document.querySelector<HTMLElement>('.lib-more');
-  const items = [...document.querySelectorAll<HTMLElement>('.library [data-kind]')];
-  const total = document.querySelectorAll('.lcards li').length;
-  if (group && status && more) {
-    group.hidden = false;
-    group.addEventListener('click', (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-filter]');
-      if (!btn) return;
-      const kind = btn.dataset.filter;
-      group.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      items.forEach((el) => (el.hidden = !!kind && el.dataset.kind !== kind));
-      more.hidden = !document.querySelector('.lcards li:not(.is-featured):not([hidden])');
-      const shown = document.querySelectorAll('.lcards li:not([hidden])').length;
-      status.textContent = kind ? `${shown} of ${total} items · ${kind}` : `${total} items · newest first`;
-    });
-  }
-</script>
-
 <style>
-  .lib-head {
-    padding-top: 10px;
-    padding-bottom: 36px;
+  /* Section · All projects: 101:666 (390), 101:573 (1440). */
+  .projects {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-24);
+    max-width: calc(var(--maw-content-max) + 2 * var(--maw-margin));
+    margin-inline: auto;
+    padding: var(--maw-space-32) var(--maw-margin) var(--maw-space-48);
   }
-  .lib-filters {
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .meta {
+    color: var(--maw-text-muted);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+
+  /* Featured grid (101:671): cards stack at 390, three across at 1440. */
+  .featured {
+    display: grid;
+    gap: var(--maw-space-32);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--maw-space-16);
+    padding-bottom: var(--maw-space-24);
+  }
+  .card > :global(.maw-shot) {
+    align-self: stretch;
+  }
+  .card-name {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 28px;
+    line-height: 34px;
+  }
+  .card-desc,
+  .row-desc {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .tech {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 20px;
+    gap: var(--maw-space-8);
   }
-  .lib-filters .btn {
-    min-height: 44px;
-    padding: 0 14px;
-  }
-  .lib-filters[hidden],
-  .library [hidden] {
-    display: none;
-  }
-  .lib-shelf {
-    padding: 36px 0 44px;
-  }
-  .lib-featured :global(.pcard) {
-    --drop: 6px;
-  }
-  .lib-more {
-    margin-top: 48px;
-  }
-  .lib-more .sec-title {
-    font-size: 26px;
-    line-height: 32px;
-  }
-  .lcards {
-    display: grid;
-    gap: 24px;
-    margin-top: 24px;
-  }
-  .lcards .is-featured {
-    display: none;
-  }
-  .lcard {
+
+  /* Project rows (101:721). */
+  .more {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    background: var(--paper);
-    color: var(--surface-fg);
-    border: 2px solid var(--line);
-    box-shadow: 6px 6px 0 var(--card-drop);
+    gap: var(--maw-space-24);
+  }
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-8);
+    padding-block: 20px;
+    border-top: 1px solid var(--maw-border-decor);
+  }
+  .row-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .row-name {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  /* The row draws no link; the name opens the project page. */
+  .row-name a {
+    display: inline-block;
+    padding-block: 9px; /* 44 px touch target without moving the row */
+    margin-block: -9px;
+    color: inherit;
     text-decoration: none;
   }
-  .lcard:hover .lc-name {
+  .row-name a:hover {
+    color: var(--maw-accent-engineering);
     text-decoration: underline;
-    text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
-  .lc-body {
-    display: flex;
-    flex-direction: column;
-    padding: 14px 16px 16px;
+  .row-name a:focus-visible {
+    outline: 2px solid var(--maw-component-focus-ring);
+    outline-offset: 2px;
   }
-  .lc-name {
-    font: 500 24px/28px var(--px);
-  }
-  .lc-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 6px;
-    font: 500 14px/22px var(--mono);
-    color: var(--surface-muted);
-  }
-  .lc-desc {
-    margin-top: 8px;
-    font-size: 17px;
-    line-height: 27px;
-  }
-  .lib-status {
-    margin-top: 32px;
-    padding: 6px 10px;
-    background: var(--chrome);
-    color: var(--chrome-fg);
-    box-shadow: var(--chrome-sunken);
-    font: 400 14px/20px var(--mono);
-  }
-  @media (min-width: 768px) {
-    .lcards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (min-width: 1280px) {
+    .projects {
+      gap: var(--maw-space-48);
+      padding: var(--maw-space-64) var(--maw-margin) var(--maw-space-96);
     }
-  }
-  @media (min-width: 1024px) {
-    .library {
-      min-height: 100dvh;
-      padding: 64px 0 72px;
-      background: var(--grid), var(--shelf);
-    }
-    .lib-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 24px 32px;
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-    .lib-title {
-      flex: 1 1 380px;
-      min-width: 0;
-    }
-    .lib-filters {
-      gap: 6px;
-      margin-top: 0;
-    }
-    .lib-filters .btn {
-      padding: 0 16px;
-      font-size: 15px;
-    }
-    .lib-checker,
-    .lib-featured,
-    .lib-more {
-      display: none;
-    }
-    .lib-shelf {
-      padding: 0;
-      background: none;
-    }
-    .lcards {
+    .featured {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 36px clamp(20px, 2.4vw, 36px);
-      margin-top: 40px;
     }
-    .lcards .is-featured:not([hidden]) {
-      display: block;
+    .more {
+      gap: var(--maw-space-48);
     }
-    .lc-body {
-      padding: 16px 18px 20px;
+    .row {
+      flex-direction: row;
+      gap: var(--maw-space-32);
     }
-    .lc-name {
-      font-size: 28px;
-      line-height: 32px;
+    .row-meta {
+      flex: none;
+      width: 360px;
+    }
+    .row-desc {
+      flex: 1 0 0;
+      min-width: 1px;
     }
   }
 </style>

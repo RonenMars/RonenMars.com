@@ -7,13 +7,16 @@ interface Props {
   deck?: string;
   /** Id for the heading, so the section can be linked and labelled. */
   id?: string;
+  /** 1 when the header is the page title (e.g. /projects/); 2 otherwise. */
+  level?: 1 | 2;
 }
-const { index, title, deck, id } = Astro.props;
+const { index, title, deck, id, level = 2 } = Astro.props;
+const Heading = `h${level}` as const;
 ---
 
 <div class="maw-section-header">
   <p class="index" aria-hidden="true">{index}</p>
-  <h2 id={id}>{title}</h2>
+  <Heading class="title" id={id}>{title}</Heading>
   {deck && <p class="deck">{deck}</p>}
 </div>
 
@@ -30,7 +33,7 @@ const { index, title, deck, id } = Astro.props;
     letter-spacing: 0.96px;
     text-transform: uppercase;
   }
-  h2 {
+  .title {
     color: var(--maw-text-primary);
     font-family: var(--maw-font-display);
     font-weight: 800;
@@ -47,7 +50,7 @@ const { index, title, deck, id } = Astro.props;
     .maw-section-header {
       gap: var(--maw-space-16);
     }
-    h2 {
+    .title {
       font-size: 48px;
       line-height: 50px;
     }
