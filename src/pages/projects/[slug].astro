@@ -33,14 +33,15 @@ const facts = [
   { label: 'STATUS', value: p.status },
 ].filter((f) => f.value);
 
-// Preview (101:897): one tab per captured viewport; the caption names the capture and any light fallback.
+// Preview (101:897): one capture, picked by CSS: the mobile capture below 1280, the desktop one from 1280 up.
+// The caption names the capture and any light fallback.
 const shots = p.screenshots;
 const first = shots[0];
 const caption =
   first &&
   `${new URL(first.dark.source).host} home page, captured ${first.dark.capturedAt.slice(0, 10)}.` +
     ('fallback' in first.light ? ' The product has no light theme, so the light site shows this same capture.' : '');
-const tabLabel = { desktop: 'Desktop', mobile: 'Mobile' } as const;
+const both = shots.some((s) => s.viewport === 'mobile') && shots.some((s) => s.viewport === 'desktop');
 
 const url = new URL(projectUrl(p), Astro.site).href;
 const jsonLd = {
@@ -121,33 +122,16 @@ const jsonLd = {
       </div>
     </header>
 
-    {/* Preview (101:984, 101:897). Without JS the tab list stays hidden and the panels stack. */}
+    {/* Preview (101:984, 101:897). Same markup at every width; CSS shows one capture. */}
     {
       shots.length > 0 && (
-        <section class="preview" aria-label="Preview">
-          <div class="tabs" role="tablist" aria-label="Preview viewport" hidden>
-            {shots.map((s, i) => (
-              <button
-                type="button"
-                class="tab"
-                role="tab"
-                id={`tab-${s.viewport}`}
-                aria-controls={`panel-${s.viewport}`}
-                aria-selected={i === 0 ? 'true' : 'false'}
-                tabindex={i === 0 ? 0 : -1}
-              >
-                {tabLabel[s.viewport]}
-              </button>
-            ))}
-          </div>
+        <section class:list={['preview', { both }]} aria-label="Preview">
           {shots.map((s) => (
-            <div class="panel" role="tabpanel" id={`panel-${s.viewport}`} aria-labelledby={`tab-${s.viewport}`} tabindex="0">
-              <ProjectScreenshot
-                class={`shot-${s.viewport}`}
-                shot={s}
-                sizes={s.viewport === 'desktop' ? '(min-width: 1440px) 1344px, calc(100vw - 40px)' : '260px'}
-              />
-            </div>
+            <ProjectScreenshot
+              class={`shot-${s.viewport}`}
+              shot={s}
+              sizes={s.viewport === 'desktop' ? '(min-width: 1440px) 1344px, calc(100vw - 40px)' : '260px'}
+            />
           ))}
           <p class="caption">{caption}</p>
         </section>
@@ -180,36 +164,6 @@ const jsonLd = {
     </div>
   </main>
 </SiteLayout>
-
-<script>
-  // Preview tabs, APG tabs pattern with automatic activation: arrows, Home and End move and select.
-  for (const list of document.querySelectorAll<HTMLElement>('.detail [role="tablist"]')) {
-    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const select = (tab: HTMLButtonElement) => {
-      for (const t of tabs) {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
-      }
-    };
-    list.hidden = false;
-    select(tabs[0]);
-    list.addEventListener('click', (e) => {
-      const tab = (e.target as Element).closest<HTMLButtonElement>('[role="tab"]');
-      if (tab) select(tab);
-    });
-    list.addEventListener('keydown', (e) => {
-      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (i < 0 || to === undefined) return;
-      e.preventDefault();
-      const tab = tabs[(to + tabs.length) % tabs.length];
-      tab.focus();
-      select(tab);
-    });
-  }
-</script>
 
 <style>
   .detail {
@@ -259,9 +213,7 @@ const jsonLd = {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .crumb a:focus-visible,
-  .tab:focus-visible,
-  .panel:focus-visible {
+  .crumb a:focus-visible {
     outline: 2px solid var(--maw-component-focus-ring);
     outline-offset: 2px;
   }
@@ -327,45 +279,15 @@ const jsonLd = {
     gap: var(--maw-space-12);
     padding-bottom: var(--maw-space-32);
   }
-  .tabs {
-    display: flex;
-  }
-  .tabs[hidden] {
-    display: none;
-  }
-  .tab {
-    position: relative;
-    min-height: 48px;
-    padding: 14px var(--maw-space-24);
-    border: 0;
-    border-radius: 0;
-    background: none;
-    color: var(--maw-text-secondary);
-    font: 700 14px/16px var(--maw-font-mono);
-    letter-spacing: 0.28px;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-  .tab[aria-selected='true'] {
-    background: var(--maw-bg-deep);
-    color: var(--maw-accent-engineering);
-  }
-  .tab[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 3px;
-    background: var(--maw-accent-engineering);
-  }
-  .panel {
+  .preview :global(.shot-desktop) {
     align-self: stretch;
   }
-  .panel[hidden] {
-    display: none;
-  }
-  .panel :global(.shot-mobile) {
+  .preview :global(.shot-mobile) {
     width: 260px;
     max-width: 100%;
+  }
+  .preview.both :global(.shot-desktop) {
+    display: none;
   }
   .caption {
     color: var(--maw-text-muted);
@@ -443,6 +365,12 @@ const jsonLd = {
     }
     .preview {
       padding-bottom: var(--maw-space-64);
+    }
+    .preview.both :global(.shot-desktop) {
+      display: block;
+    }
+    .preview.both :global(.shot-mobile) {
+      display: none;
     }
     .case {
       padding-bottom: var(--maw-space-96);
