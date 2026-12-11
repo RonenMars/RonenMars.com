@@ -34,13 +34,7 @@ const facts = [
 ].filter((f) => f.value);
 
 // Preview (101:897): one capture, picked by CSS: the mobile capture below 1280, the desktop one from 1280 up.
-// The caption names the capture and any light fallback.
 const shots = p.screenshots;
-const first = shots[0];
-const caption =
-  first &&
-  `${new URL(first.dark.source).host} home page, captured ${first.dark.capturedAt.slice(0, 10)}.` +
-    ('fallback' in first.light ? ' The product has no light theme, so the light site shows this same capture.' : '');
 const both = shots.some((s) => s.viewport === 'mobile') && shots.some((s) => s.viewport === 'desktop');
 
 const url = new URL(projectUrl(p), Astro.site).href;
@@ -133,7 +127,6 @@ const jsonLd = {
               sizes={s.viewport === 'desktop' ? '(min-width: 1440px) 1344px, calc(100vw - 40px)' : '260px'}
             />
           ))}
-          <p class="caption">{caption}</p>
         </section>
       )
     }
@@ -288,11 +281,6 @@ const jsonLd = {
   }
   .preview.both :global(.shot-desktop) {
     display: none;
-  }
-  .caption {
-    color: var(--maw-text-muted);
-    font: 400 12px/18px var(--maw-font-mono);
-    letter-spacing: 0.24px;
   }
 
   /* Case study. */
