@@ -14,6 +14,7 @@ Astro builds static HTML with no hydrated islands. The design is Mars Agentic Wo
 | `npm run preview` | Serve `dist/` locally |
 | `npm run check` | Type-check `.astro`, `.ts` and JSDoc-typed `.jsx` (`astro check`) |
 | `npm run lint` | Lint JS, JSX and TS with oxlint (it does not read `.astro` files) |
+| `npm test` | Unit tests with Vitest (`src/**/*.test.ts`) |
 | `npm run new-post -- <slug> "Title"` | Create `src/content/blog/<slug>/index.md` as a draft with valid frontmatter |
 | `npm run cv:pdf` | Rebuild `public/Ronen_Mars_CV_frontend-upgraded.pdf` from `src/data/cv.js` (needs Chrome; the tool lives in `tools/cv-pdf/`) |
 | `npm run cv:dev` | Open the CV page in the browser with live reload at http://localhost:5173 (the same page `cv:pdf` prints) |
@@ -30,6 +31,7 @@ Astro builds static HTML with no hydrated islands. The design is Mars Agentic Wo
 | `/blog/series/<series>/` | `src/pages/blog/series/[series].astro`; only for a series with a part on this build |
 | `/blog/rss.xml` | `src/pages/blog/rss.xml.js` |
 | `/sitemap.xml` | `src/pages/sitemap.xml.js` |
+| `/terminal.json` | `src/pages/terminal.json.ts`, the terminal's data from `src/lib/terminal/site-data.ts` |
 | `/robots.txt` | `public/robots.txt` |
 
 URLs end in a slash. `vercel.json` sets `trailingSlash: true`, so `/blog` redirects to `/blog/`.

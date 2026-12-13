@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import SiteNav from '../components/navigation/SiteNav.astro';
+import TerminalDialog from '../components/terminal/TerminalDialog.astro';
 import Footer from '../components/navigation/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 import Consent from '../components/Consent.astro';
@@ -82,10 +83,11 @@ const imageUrl = new URL(image, Astro.site).href;
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    <!-- Without JS the theme radios would do nothing, so they are hidden, and the mobile menu shows as a plain list. -->
+    <!-- Without JS the theme radios and "Open terminal" would do nothing, so they are hidden, and the mobile menu shows as a plain list. -->
     <noscript>
       <style>
         .theme-switch,
+        [data-open-terminal],
         .menu-btn {
           display: none !important;
         }
@@ -102,6 +104,7 @@ const imageUrl = new URL(image, Astro.site).href;
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteNav current={current} />
     <slot />
+    <TerminalDialog />
     <Footer />
     <Analytics />
     <Consent />
