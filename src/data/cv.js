@@ -170,19 +170,6 @@ export const projects = [
   },
 ];
 
-export const writing = {
-  kicker: 'TECHNICAL ARTICLE',
-  title: 'How to Deal with Performance Issues in JS',
-  description:
-    'A pragmatic guide for senior engineers on profiling React applications, identifying bottleneck patterns, and utilizing browser APIs for smoother interactions.',
-  href: 'https://medium.com/bigpanda-engineering/how-to-deal-with-performance-issues-in-js-deconstruction-ae6d8bcbb534',
-};
-
-export const talks = [
-  { href: 'https://www.youtube.com/watch?v=wkJ-RBps0xs', label: 'A Story of a Reference', videoId: 'wkJ-RBps0xs' },
-  { href: 'https://www.youtube.com/watch?v=P7DJIr0v8Jo&t=40', label: 'React IL Meetup Talk', videoId: 'P7DJIr0v8Jo' },
-];
-
 export const education = {
   degree: 'B.Sc. Software Engineering',
   school: 'Sami Shamoon College of Engineering',

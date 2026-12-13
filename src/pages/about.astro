@@ -8,8 +8,9 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import Button from '../components/ui/Button.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import portrait from '../assets/portrait.jpg';
-import { summary, jobs, talks, education, contact } from '../data/cv.js';
+import { summary, jobs, education, contact } from '../data/cv.js';
 import { resume } from '../data/nav.js';
+import { getPosts } from '../lib/blog';
 
 // Role summaries as set in Figma (102:787, 102:793, 102:799, 102:805, 102:811), in the order of `jobs`.
 const summaries = [
@@ -21,9 +22,8 @@ const summaries = [
 ];
 const roles = jobs.map((j, i) => ({ ...j, summary: summaries[i] }));
 
-// Talk rows (102:817, 102:824): kind, summary and meta as set in Figma.
-const talkMeta = ['YouTube', 'YouTube · React IL'];
-const rows = talks.map((t, i) => ({ ...t, meta: talkMeta[i] }));
+// Talk rows (102:817, 102:824), oldest first, from the `talk` entries in src/content/blog.
+const talks = (await getPosts()).filter((p) => p.data.type === 'talk').reverse();
 
 const linkedin = `https://www.${contact.linkedin}`;
 const description = summary[0];
@@ -74,16 +74,16 @@ const description = summary[0];
       <h2 id="talks-title" class="talks-label">Talks</h2>
       <ul role="list">
         {
-          rows.map((t) => (
+          talks.map(({ data: t }) => (
             <li>
-              <a class="talk" href={t.href}>
+              <a class="talk" href={t.externalUrl}>
                 <span class="bar" aria-hidden="true" />
                 <span class="kind">Engineering talk</span>
                 <span class="body">
-                  <span class="talk-title">{t.label}</span>
-                  <span class="talk-summary">Recorded talk.</span>
+                  <span class="talk-title">{t.title}</span>
+                  <span class="talk-summary">{t.description}</span>
                 </span>
-                <span class="meta">{t.meta}</span>
+                <span class="meta">{t.publisher}</span>
               </a>
             </li>
           ))

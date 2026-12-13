@@ -1,0 +1,31 @@
+---
+// A post as a Publication row. External entries link straight out to the original.
+import PublicationRow from './PublicationRow.astro';
+import { type Post, postUrl, readingMinutes, formatDate } from '../../lib/blog';
+
+interface Props {
+  post: Post;
+  level?: 2 | 3;
+  /** Overrides the meta line, e.g. "Part 1 of 2" on a series page. */
+  meta?: string;
+  wide?: boolean;
+}
+
+const { post, level, meta, wide } = Astro.props;
+const { type, title, description, publisher, externalUrl, pubDate, draft } = post.data;
+const external = type === 'external';
+const ownMeta =
+  external || type === 'talk' ? publisher : `${formatDate(pubDate)} · ${readingMinutes(post.body)} min read`;
+---
+
+<PublicationRow
+  kind={type}
+  title={title}
+  summary={description}
+  meta={meta ?? ownMeta}
+  href={external ? externalUrl! : postUrl(post)}
+  offsite={external}
+  draft={draft}
+  level={level}
+  wide={wide}
+/>

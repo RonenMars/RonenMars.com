@@ -9,8 +9,9 @@ import Button from '../components/ui/Button.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import BrowserFrame from '../components/home/BrowserFrame.astro';
 import { projects } from '../data/projects';
-import { contact, identity, jobs, education, upstream, writing, talks } from '../data/cv.js';
+import { contact, identity, jobs, education, upstream } from '../data/cv.js';
 import { resume } from '../data/nav.js';
+import { getPosts } from '../lib/blog';
 import heroPhoto from '../assets/home/hero-skyscraper.jpg';
 import threadbaseCapture from '../assets/projects/threadbase-dark-desktop.png';
 import gittyCapture from '../assets/projects/gitty-dark-desktop.png';
@@ -40,27 +41,26 @@ const bench = [
 });
 
 // Written down (26:206 desktop, 27:234 mobile).
-const publications = [
-  {
-    kind: 'External publication',
-    talk: false,
-    title: writing.title,
-    summary: writing.description,
-    summaryShort:
-      'A pragmatic guide for senior engineers on profiling React applications and utilizing browser APIs for smoother interactions.',
-    meta: 'Medium ↗',
-    href: writing.href,
-  },
-  ...talks.map((t) => ({
-    kind: 'Engineering talk',
-    talk: true,
-    title: t.label,
-    summary: 'Recorded talk.',
-    summaryShort: 'Recorded talk.',
-    meta: 'YouTube ↗',
-    href: t.href,
-  })),
-];
+// The `external` and `talk` entries in src/content/blog, oldest first.
+const summaryShort: Record<string, string> = {
+  'how-to-deal-with-performance-issues-in-js':
+    'A pragmatic guide for senior engineers on profiling React applications and utilizing browser APIs for smoother interactions.',
+};
+const publications = (await getPosts())
+  .filter((p) => p.data.type === 'external' || p.data.type === 'talk')
+  .reverse()
+  .map(({ id, data }) => {
+    const talk = data.type === 'talk';
+    return {
+      kind: talk ? 'Engineering talk' : 'External publication',
+      talk,
+      title: data.title,
+      summary: data.description,
+      summaryShort: summaryShort[id] ?? data.description,
+      meta: talk ? 'YouTube ↗' : 'Medium ↗',
+      href: data.externalUrl,
+    };
+  });
 
 // Experience (26:241). Summaries are Figma's one-line versions, in the order of `jobs`.
 const summaries = [

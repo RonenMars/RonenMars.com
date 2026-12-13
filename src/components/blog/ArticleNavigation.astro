@@ -1,5 +1,5 @@
 ---
-import Icon from '../Icon.astro';
+import Button from '../ui/Button.astro';
 import { type Post, postUrl } from '../../lib/blog';
 
 interface Props {
@@ -12,25 +12,51 @@ const { older, newer } = Astro.props;
 
 {
   (older || newer) && (
-    <nav aria-label="More articles" class="art-pager">
+    <nav aria-label="More articles">
       {older && (
-        <a href={postUrl(older)} rel="prev" class="btn pager-older">
-          <span class="pager-dir">
-            <Icon name="back" size={14} />
-            Older
-          </span>
-          <span class="pager-title">{older.data.title}</span>
-        </a>
+        <Button href={postUrl(older)} kind="secondary" rel="prev" class="pager">
+          <span class="dir">← Older</span>
+          <span>{older.data.title}</span>
+        </Button>
       )}
       {newer && (
-        <a href={postUrl(newer)} rel="next" class="btn pager-newer">
-          <span class="pager-dir">
-            Newer
-            <Icon name="open" size={14} />
-          </span>
-          <span class="pager-title">{newer.data.title}</span>
-        </a>
+        <Button href={postUrl(newer)} kind="secondary" rel="next" class="pager newer">
+          <span class="dir">Newer →</span>
+          <span>{newer.data.title}</span>
+        </Button>
       )}
     </nav>
   )
 }
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--maw-space-12);
+  }
+  nav :global(.pager) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    white-space: normal;
+    text-align: left;
+    line-height: 20px;
+  }
+  nav :global(.newer) {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .dir {
+    color: var(--maw-text-muted);
+    font-size: 12px;
+  }
+  @media (min-width: 768px) {
+    nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    nav :global(.newer) {
+      grid-column: 2;
+    }
+  }
+</style>

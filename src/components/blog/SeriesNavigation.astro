@@ -12,9 +12,9 @@ const { post, series } = Astro.props;
 
 {
   series.length > 1 && (
-    <nav aria-label={`Series: ${post.data.series}`} class="art-box">
-      <p class="art-box-title">Series · {post.data.series}</p>
-      <ol class="series-list">
+    <nav aria-label={`Series: ${post.data.series}`} class="series-nav">
+      <p class="label">Series · {post.data.series}</p>
+      <ol>
         {series.map((p) => (
           <li>
             {p.id === post.id ? (
@@ -28,3 +28,35 @@ const { post, series } = Astro.props;
     </nav>
   )
 }
+
+<style>
+  .series-nav {
+    padding-top: var(--maw-space-24);
+    border-top: 1px solid var(--maw-border-decor);
+  }
+  .label {
+    color: var(--maw-text-muted);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  ol {
+    margin-top: var(--maw-space-8);
+    padding-left: var(--maw-space-24);
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  a,
+  span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  a {
+    color: var(--maw-accent-engineering);
+  }
+  [aria-current] {
+    color: var(--maw-text-primary);
+    font-weight: 700;
+  }
+</style>

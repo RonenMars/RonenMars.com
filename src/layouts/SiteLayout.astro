@@ -18,6 +18,8 @@ interface Props {
   publishedTime?: Date;
   modifiedTime?: Date;
   noindex?: boolean;
+  /** Absolute URL, when the canonical page is on another site. */
+  canonical?: string;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -31,10 +33,10 @@ const {
   publishedTime,
   modifiedTime,
   noindex = false,
+  canonical = new URL(Astro.url.pathname, Astro.site).href,
   jsonLd,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 ---
 

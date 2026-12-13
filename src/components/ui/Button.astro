@@ -8,6 +8,7 @@ type Props = HTMLAttributes<'button'> & {
   kind?: 'primary' | 'secondary' | 'link';
   href?: string;
   download?: boolean | string;
+  rel?: string;
 };
 const { kind = 'primary', href, class: className, ...rest } = Astro.props;
 const Tag = href ? 'a' : 'button';

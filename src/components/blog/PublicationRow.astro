@@ -1,0 +1,144 @@
+---
+// Publication row (Figma 26:149 desktop, 27:125 mobile): one DOM, stacked below 900 px.
+// The whole row is one link.
+import { type Kind, kindLabels } from '../../lib/blog';
+
+interface Props {
+  kind: Kind;
+  title: string;
+  href: string;
+  summary?: string;
+  meta?: string;
+  /** The link leaves this site: marked with an arrow and hidden text. */
+  offsite?: boolean;
+  draft?: boolean;
+  /** Heading level of the title: 3 under a "Related" heading. */
+  level?: 2 | 3;
+  /** The landing list turns into columns from 900 px; a 680 px column stays stacked. */
+  wide?: boolean;
+}
+
+const { kind, title, href, summary, meta, offsite = false, draft = false, level = 2, wide = false } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<li data-kind={kind}>
+  <a class:list={['pub', { wide }]} href={href}>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="kind">{kindLabels[kind]}</span>
+    <div class="body">
+      <Heading class="title">{title}</Heading>
+      {summary && <p class="summary">{summary}</p>}
+    </div>
+    <span class="meta">
+      {draft && <span class="draft">Draft ·</span>}
+      {meta}
+      {
+        offsite && (
+          <>
+            <span aria-hidden="true">↗</span>
+            <span class="sr-only">(external site)</span>
+          </>
+        )
+      }
+    </span>
+  </a>
+</li>
+
+<style>
+  .pub {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block: var(--maw-space-16);
+    border-bottom: 1px solid var(--maw-border-decor);
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+  .bar {
+    display: none;
+  }
+  .kind,
+  .meta {
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  .kind {
+    color: var(--maw-accent-experimentation);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .title {
+    color: var(--maw-text-primary);
+    font-family: var(--maw-font-display);
+    font-weight: 700;
+    font-stretch: 100%;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .summary {
+    color: var(--maw-text-secondary);
+    font: 400 15px/22px var(--maw-font-body);
+  }
+  .meta {
+    color: var(--maw-text-secondary);
+  }
+  .draft {
+    color: var(--maw-accent-experimentation);
+  }
+  .pub:hover .title {
+    color: var(--maw-accent-engineering);
+    text-decoration: underline;
+  }
+  .pub:focus-visible {
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 900px) {
+    .wide {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--maw-space-32);
+      padding-block: var(--maw-space-24);
+    }
+    .wide .bar {
+      display: block;
+      flex: none;
+      align-self: stretch;
+      width: 4px;
+      background: var(--accent);
+    }
+    .wide .kind {
+      flex: none;
+      width: 200px;
+      color: var(--accent);
+    }
+    .wide .body {
+      flex: 1;
+    }
+    .wide .meta {
+      flex: none;
+      width: 240px;
+      text-align: right;
+    }
+    li {
+      --accent: var(--maw-accent-engineering);
+    }
+    li[data-kind='note'] {
+      --accent: var(--maw-accent-identity);
+    }
+    li[data-kind='external'] {
+      --accent: var(--maw-accent-experimentation);
+    }
+    li[data-kind='talk'] {
+      --accent: var(--maw-text-secondary);
+    }
+  }
+</style>

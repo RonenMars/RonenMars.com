@@ -28,6 +28,7 @@ Astro builds static HTML with no hydrated islands. The design is Mars Agentic Wo
 | `/projects/<slug>/` | `src/pages/projects/[slug].astro`, from `src/data/projects.js` |
 | `/blog/` | `src/pages/blog/index.astro` |
 | `/blog/<slug>/` | `src/pages/blog/[slug].astro` and `src/layouts/BlogLayout.astro` |
+| `/blog/series/<series>/` | `src/pages/blog/series/[series].astro`; only for a series with a part on this build |
 | `/blog/rss.xml` | `src/pages/blog/rss.xml.js` |
 | `/sitemap.xml` | `src/pages/sitemap.xml.js` |
 | `/terminal.json` | `src/pages/terminal.json.ts`, the terminal's data from `src/lib/terminal/site-data.ts` |
@@ -55,10 +56,17 @@ Frontmatter (the schema is `src/content.config.ts`, and a build fails on an inva
 | `draft` | no | Defaults to `true`; see Drafts |
 | `tags` | no | List of strings |
 | `series`, `seriesOrder` | no | Posts sharing a `series` get series navigation, ordered by `seriesOrder` |
-| `heroImage`, `heroImageAlt` | no | A relative image path; also used as the social preview image |
+| `heroImage`, `heroImageAlt` | no | A relative image path, and its alt text (required with an image); also used as the social preview image |
 | `toc` | no | Table of contents from the `##` and `###` headings. Unset: shown when the article has three or more `##` sections. `true` or `false` forces it |
 | `cta` | no | `{ text, label, href }`, a call to action at the end of the article |
 | `author` | no | Defaults to `Ronen Mars` |
+| `type` | no | `article` (default), `note`, `external` (a summary of an article published elsewhere) or `talk` |
+| `externalUrl` | for `external`, `talk` | The original article or video |
+| `videoId` | for `talk` | The 11-character YouTube id |
+| `publisher` | no | Where the original was published |
+| `canonicalUrl` | no | Only for a full copy of something published elsewhere. An `external` entry's canonical is its `externalUrl` |
+| `featured` | no | Defaults to `false` |
+| `relatedProjects` | no | List of project slugs from `src/data/projects.ts` |
 
 ## Drafts
 
@@ -67,7 +75,7 @@ A post is a draft until its frontmatter says `draft: false`.
 - `npm run dev` shows drafts, marked DRAFT.
 - A production build (`VERCEL_ENV=production`) never includes drafts.
 - A Vercel preview build includes drafts only when the Preview environment has `SHOW_DRAFTS=true`. A draft page carries `noindex, nofollow`.
-- The sitemap and the RSS feed never list drafts, on any build.
+- The sitemap and the RSS feed never list drafts, on any build. The sitemap also leaves out pages whose canonical URL is on another site.
 - To check drafts in a local production-like build: `SHOW_DRAFTS=true npm run build && npm run preview`.
 
 ## Publishing an article
