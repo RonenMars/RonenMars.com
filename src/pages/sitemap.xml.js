@@ -1,4 +1,4 @@
-import { getPosts, offsiteCanonical, postUrl } from '../lib/blog';
+import { allSeries, getPosts, offsiteCanonical, postUrl, seriesUrl } from '../lib/blog';
 import { projects, projectUrl } from '../data/projects';
 
 // Published pages only, on every build: drafts never reach the sitemap. Neither does a page
@@ -12,6 +12,7 @@ export async function GET({ site }) {
     { loc: '/projects/' },
     ...projects.map((p) => ({ loc: projectUrl(p) })),
     { loc: '/blog/', lastmod: posts[0] && (posts[0].data.updatedDate ?? posts[0].data.pubDate) },
+    ...allSeries(posts).map(({ name }) => ({ loc: seriesUrl(name) })),
     ...posts
       .filter((post) => !offsiteCanonical(post))
       .map((post) => ({ loc: postUrl(post), lastmod: post.data.updatedDate ?? post.data.pubDate })),

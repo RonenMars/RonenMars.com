@@ -1,9 +1,8 @@
-/* Article body on the paper surface. Markdown output only: no classes inside. */
+/* Article body (Figma 103:112, parts board 33:591). Markdown output only: no classes inside. */
 
 .prose {
-  font-size: 18px;
-  line-height: 30px;
-  color: var(--surface-fg);
+  color: var(--maw-text-primary);
+  font: 400 19px/32px var(--maw-font-serif);
   overflow-wrap: break-word;
 }
 .prose > * + * {
@@ -11,74 +10,79 @@
 }
 .prose :is(h2, h3, h4) {
   scroll-margin-top: 24px;
-  color: var(--surface-fg);
-}
-.prose h2 {
-  margin-top: 48px;
-  font: 500 var(--t3) / 1.2 var(--px);
-}
-.prose h3 {
-  margin-top: 36px;
-  font: 700 21px/28px var(--sans);
+  font-family: var(--maw-font-display);
+  font-weight: 700;
+  font-stretch: 100%;
+  font-size: 20px;
+  line-height: 26px;
 }
 .prose h4 {
-  margin-top: 28px;
-  font: 700 18px/26px var(--sans);
-}
-.prose :is(h2, h3, h4) + * {
-  margin-top: 12px;
+  font: 700 17px/26px var(--maw-font-body);
 }
 .prose a {
-  color: var(--link);
+  color: var(--maw-accent-engineering);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .prose a:hover {
-  color: var(--link-hover);
   text-decoration-thickness: 2px;
 }
+.prose a:focus-visible,
+.prose pre:focus-visible,
+.table-scroll:focus-visible,
+.code-copy:focus-visible {
+  outline: 2px solid var(--maw-focus-ring);
+  outline-offset: 2px;
+}
+/* 44 px target that does not grow the heading line. */
+.prose a.anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -12px;
+  vertical-align: middle;
+  color: var(--maw-text-muted);
+  text-decoration: none;
+}
 .prose :is(ul, ol) {
-  padding-left: 24px;
+  padding-left: var(--maw-space-24);
 }
 .prose li + li {
-  margin-top: 8px;
-}
-.prose ul > li::marker {
-  content: '+  ';
-  font: 700 17px var(--mono);
-  color: var(--ok-fg);
-}
-.prose ol > li::marker {
-  font: 700 16px var(--mono);
-  color: var(--surface-muted);
+  margin-top: var(--maw-space-8);
 }
 .prose hr {
   border: 0;
-  border-top: 4px double var(--line);
-  margin-block: 40px;
-}
-.prose strong {
-  font-weight: 700;
+  border-top: 1px solid var(--maw-border-decor);
 }
 
-/* Quote / note: a sunken panel with an orange rule. */
+/* Pull quote. */
 .prose blockquote {
-  padding: 14px 16px 14px 18px;
-  background: var(--well);
-  border-left: 4px solid var(--orange);
-  box-shadow: var(--sunken);
-  color: var(--surface-fg);
+  padding: var(--maw-space-8) 0 var(--maw-space-8) var(--maw-space-24);
+  border-left: 3px solid var(--maw-accent-identity);
+  font-style: italic;
+  font-size: 22px;
 }
 .prose blockquote > * + * {
-  margin-top: 12px;
+  margin-top: var(--maw-space-12);
+}
+
+/* Footnotes. */
+.prose .footnotes {
+  padding-top: var(--maw-space-24);
+  border-top: 1px solid var(--maw-border-decor);
+  color: var(--maw-text-secondary);
+  font-size: 15px;
+  line-height: 24px;
 }
 
 /* Inline code. */
 .prose :not(pre) > code {
   padding: 1px 5px;
-  background: var(--well);
-  border: 1px solid var(--rule);
-  font: 0.88em/1 var(--mono);
+  background: var(--maw-bg-deep);
+  border: 1px solid var(--maw-border-decor);
+  font: 0.8em/1 var(--maw-font-mono);
   overflow-wrap: anywhere;
 }
 
@@ -87,9 +91,9 @@
 .prose pre {
   max-width: 100%;
   overflow-x: auto;
-  padding: 14px 16px;
-  border: 2px solid var(--line);
-  font: 14px/22px var(--mono);
+  padding: 20px;
+  border: 1px solid var(--maw-border-control);
+  font: 400 14px/22px var(--maw-font-mono);
   tab-size: 2;
   white-space: pre;
   word-break: normal;
@@ -100,20 +104,21 @@
   min-width: max-content;
   font: inherit;
 }
+.prose .astro-code {
+  background: var(--maw-bg-deep);
+}
 .astro-code,
 .astro-code span {
   color: var(--shiki-light);
-  background-color: var(--shiki-light-bg);
 }
 :root[data-theme='dark'] .astro-code,
 :root[data-theme='dark'] .astro-code span {
   color: var(--shiki-dark);
-  background-color: var(--shiki-dark-bg);
 }
 /* Added by the article script: a title bar with the language and a Copy button. */
 .code-win {
-  border: 2px solid var(--line);
-  box-shadow: 4px 4px 0 var(--card-drop);
+  border: 1px solid var(--maw-border-control);
+  background: var(--maw-bg-deep);
 }
 .code-win pre {
   margin: 0;
@@ -123,43 +128,47 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 0 0 12px;
-  background: var(--title-bg);
-  color: var(--title-fg);
-  font: 400 13px/20px var(--mono);
+  gap: var(--maw-space-12);
+  padding-left: 20px;
+  border-bottom: 1px solid var(--maw-border-decor);
+  color: var(--maw-text-muted);
+  font: 500 12px/16px var(--maw-font-mono);
+  text-transform: uppercase;
 }
-.code-bar .btn {
-  min-width: 80px;
+.code-copy {
+  min-width: 88px;
   min-height: 44px;
-  padding: 0 14px;
-  font-size: 14px;
+  border: 0;
+  border-left: 1px solid var(--maw-border-decor);
+  background: none;
+  color: var(--maw-accent-engineering);
+  font: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
 /* Tables scroll inside a focusable region (wrapped by the article script). */
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;
-  border: 2px solid var(--line);
+  border: 1px solid var(--maw-border-decor);
 }
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 16px;
-  line-height: 24px;
+  font: 400 15px/22px var(--maw-font-body);
 }
 .prose :is(th, td) {
-  padding: 10px 12px;
+  padding: var(--maw-space-12);
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--maw-border-decor);
 }
 .prose th {
-  background: var(--chrome);
-  color: var(--chrome-fg);
-  font: 700 13px/20px var(--mono);
+  background: var(--maw-bg-deep);
+  font: 500 12px/16px var(--maw-font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.96px;
   white-space: nowrap;
 }
 .prose tr:last-child td {
@@ -171,10 +180,18 @@
   display: block;
   max-width: 100%;
   height: auto;
-  border: 2px solid var(--line);
+  background: var(--maw-bg-panel);
+  border: 1px solid var(--maw-border-control);
 }
 .prose figcaption {
-  margin-top: 8px;
-  font: 400 14px/20px var(--mono);
-  color: var(--surface-muted);
+  margin-top: var(--maw-space-8);
+  color: var(--maw-text-muted);
+  font: 400 12px/18px var(--maw-font-mono);
+}
+
+@media (min-width: 768px) {
+  .prose h2 {
+    font-size: 28px;
+    line-height: 34px;
+  }
 }

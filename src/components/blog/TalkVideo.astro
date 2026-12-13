@@ -1,0 +1,72 @@
+---
+// Click-to-load talk video (Figma 103:383). Nothing is requested from a video host until
+// the visitor presses Play: no iframe, thumbnail or preconnect in the HTML.
+import Button from '../ui/Button.astro';
+
+interface Props {
+  videoId: string;
+  title: string;
+  /** The original link; its `t` parameter is the start time. */
+  url: string;
+}
+
+const { videoId, title, url } = Astro.props;
+const start = parseInt(new URL(url).searchParams.get('t') ?? '', 10);
+const src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1${start > 0 ? `&start=${start}` : ''}`;
+---
+
+<div class="video" data-src={src} data-title={`${title} (YouTube player)`}>
+  <Button class="play" hidden>Play talk (YouTube)</Button>
+  <p>The player loads from youtube-nocookie.com only after Play.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.video[data-src]').forEach((box) => {
+    const play = box.querySelector<HTMLButtonElement>('.play')!;
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.title = box.dataset.title!;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      // YouTube refuses to play an embed that sends no referrer.
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = box.dataset.src!;
+      box.replaceChildren(frame);
+      box.classList.add('loaded');
+      frame.focus();
+    });
+  });
+</script>
+
+<style>
+  .video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--maw-space-12);
+    aspect-ratio: 16 / 9;
+    padding: var(--maw-space-12);
+    background: var(--maw-bg-deep);
+    border: 1px solid var(--maw-border-decor);
+    text-align: center;
+  }
+  .video.loaded {
+    padding: 0;
+  }
+  .video p {
+    max-width: 460px;
+    color: var(--maw-text-muted);
+    font: 400 12px/18px var(--maw-font-mono);
+    letter-spacing: 0.24px;
+  }
+  .video :global(.play[hidden]) {
+    display: none;
+  }
+  .video :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

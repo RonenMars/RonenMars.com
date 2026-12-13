@@ -1,48 +1,139 @@
 ---
+// Editorial header (Figma 103:140): eyebrow, title, deck, byline (33:617), date line.
 import { Image } from 'astro:assets';
+import avatar from '../../assets/avatar.png';
 import { type Post, readingMinutes, formatDate } from '../../lib/blog';
 
 interface Props {
-  post: Post;
+  eyebrow: string;
+  tone?: 'engineering' | 'identity' | 'experimentation';
+  title: string;
+  deck?: string;
+  /** The entry behind the page: author, dates and hero. A series page has none. */
+  post?: Post;
 }
 
-const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, author, series, seriesOrder, heroImage, heroImageAlt, draft } =
-  post.data;
+const { eyebrow, tone = 'engineering', title, deck, post } = Astro.props;
+const data = post?.data;
+// A talk or an external summary has no body here, so no reading time.
+const read = post && (data!.type === 'article' || data!.type === 'note') ? readingMinutes(post.body) : undefined;
+const hero = data && data.type !== 'note' ? data.heroImage : undefined;
 ---
 
 <header class="art-head">
-  <p class="art-meta">
-    <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-    <span aria-hidden="true">·</span>
-    <span>{readingMinutes(post.body)} min read</span>
-    {
-      updatedDate && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>
-            Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
-          </span>
-        </>
-      )
-    }
-  </p>
-  {draft && <p class="art-draft">Draft · not published</p>}
-  {series && <p class="art-series">Series · {series}{seriesOrder && ` · part ${seriesOrder}`}</p>}
+  <p class:list={['eyebrow', tone]}>{eyebrow}</p>
+  {data?.draft && <p class="draft">Draft · not published</p>}
   <h1>{title}</h1>
-  <p class="art-desc">{description}</p>
-  <p class="art-by">By <a href="/about/">{author}</a></p>
+  {deck && <p class="deck">{deck}</p>}
+  <div class="byline">
+    <Image src={avatar} alt="" width={44} height={44} densities={[1, 2]} loading="eager" />
+    <div>
+      <p class="author"><a href="/about/">{data?.author ?? 'Ronen Mars'}</a></p>
+      {
+        data && (
+          <p class="dates">
+            <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+            {read && ` · ${read} min read`}
+            {data.updatedDate && (
+              <>
+                {' · Updated '}
+                <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time>
+              </>
+            )}
+          </p>
+        )
+      }
+    </div>
+  </div>
   {
-    heroImage && (
+    hero && (
       <Image
-        src={heroImage}
-        alt={heroImageAlt ?? ''}
-        widths={[640, 960, 1280]}
-        sizes="(min-width: 1024px) 760px, 100vw"
+        src={hero}
+        alt={data!.heroImageAlt ?? ''}
+        widths={[640, 960, 1360]}
+        sizes="(min-width: 744px) 680px, 100vw"
         loading="eager"
         fetchpriority="high"
-        class="art-hero"
+        class="hero"
       />
     )
   }
 </header>
+
+<style>
+  .art-head {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .eyebrow,
+  .draft,
+  .author,
+  .dates {
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+  .eyebrow.engineering {
+    color: var(--maw-accent-engineering);
+  }
+  .eyebrow.identity {
+    color: var(--maw-accent-identity);
+  }
+  .eyebrow.experimentation,
+  .draft {
+    color: var(--maw-accent-experimentation);
+  }
+  h1 {
+    color: var(--maw-text-primary);
+    font: 600 32px/38px var(--maw-font-serif);
+    overflow-wrap: break-word;
+  }
+  .deck {
+    color: var(--maw-text-secondary);
+    font: italic 400 22px/32px var(--maw-font-serif);
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: var(--maw-space-12);
+  }
+  .byline img {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  .author {
+    letter-spacing: 0.72px;
+  }
+  .author a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -14px; /* 44 px target without growing the byline */
+    color: var(--maw-text-primary);
+    text-decoration: none;
+  }
+  .author a:hover {
+    color: var(--maw-accent-engineering);
+    text-decoration: underline;
+  }
+  .author a:focus-visible {
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 2px;
+  }
+  .dates {
+    color: var(--maw-text-secondary);
+  }
+  .hero {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (min-width: 768px) {
+    h1 {
+      font-size: 44px;
+      line-height: 50px;
+    }
+  }
+</style>

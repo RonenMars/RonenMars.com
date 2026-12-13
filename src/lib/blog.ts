@@ -16,6 +16,23 @@ export async function getPosts({ includeDrafts = showDrafts } = {}): Promise<Pos
 
 export const postUrl = (post: Post) => `/blog/${post.id}/`;
 
+/** The Publication row kinds (Figma 26:149). `series` is a grouping over posts, not a `type`. */
+export const kindLabels = {
+  article: 'MAW original',
+  note: 'Author note',
+  external: 'External publication',
+  talk: 'Engineering talk',
+  series: 'Series',
+} as const;
+export type Kind = keyof typeof kindLabels;
+
+export const seriesSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+export const seriesUrl = (name: string) => `/blog/series/${seriesSlug(name)}/`;
+
 /** The canonical URL when it is on another site; undefined when the post's own page is canonical. */
 export const offsiteCanonical = ({ data }: Post) =>
   data.canonicalUrl ?? (data.type === 'external' ? data.externalUrl : undefined);
@@ -47,3 +64,10 @@ export function relatedPosts(post: Post, posts: Post[], limit = 3): Post[] {
     .slice(0, limit)
     .map(({ p }) => p);
 }
+
+/** Every series that has a part in `posts`, with its parts in series order. */
+export const allSeries = (posts: Post[]) =>
+  [...new Set(posts.flatMap((p) => p.data.series ?? []))].map((name) => ({
+    name,
+    parts: seriesPosts(posts.find((p) => p.data.series === name)!, posts),
+  }));

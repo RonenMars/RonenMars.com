@@ -27,6 +27,7 @@ Astro builds static HTML with no hydrated islands. The design is Mars Agentic Wo
 | `/projects/<slug>/` | `src/pages/projects/[slug].astro`, from `src/data/projects.js` |
 | `/blog/` | `src/pages/blog/index.astro` |
 | `/blog/<slug>/` | `src/pages/blog/[slug].astro` and `src/layouts/BlogLayout.astro` |
+| `/blog/series/<series>/` | `src/pages/blog/series/[series].astro`; only for a series with a part on this build |
 | `/blog/rss.xml` | `src/pages/blog/rss.xml.js` |
 | `/sitemap.xml` | `src/pages/sitemap.xml.js` |
 | `/robots.txt` | `public/robots.txt` |
