@@ -36,6 +36,8 @@ export type Project = (typeof cvProjects)[number] & {
   year: string;
   role: string;
   summary: string;
+  /** One line for the terminal's `projects` command (Figma 30:465). */
+  tagline: string;
   highlights: string[];
   featured?: boolean;
   licence?: string;
@@ -64,6 +66,7 @@ export const projects: Project[] = [
     status: 'iOS in a public TestFlight beta; Android in a Google Play beta',
     summary:
       'An open-source (MIT) suite that streams and remote-controls live Claude Code and Codex sessions from your own machines to your phone.',
+    tagline: 'stream live Claude Code and Codex sessions to your phone',
     highlights: [
       'End-to-end encrypted by default (Noise IK)',
       'Node.js streamer serving PTY sessions over WebSocket and REST',
@@ -111,6 +114,7 @@ export const projects: Project[] = [
     licence: 'MIT',
     summary:
       'A TypeScript library for multi-state text highlighting, for React or with no framework at all.',
+    tagline: 'multi-state text highlighting',
     highlights: [
       'Layered styles per match, selected by index, range or term',
       'React, React Native, CSS Custom Highlight API and vanilla engines',
@@ -156,6 +160,7 @@ export const projects: Project[] = [
     licence: 'MIT',
     summary:
       'A Swift package that wraps libgit2 with an async-first API for iOS and macOS apps.',
+    tagline: 'libgit2 for Swift, async-first',
     highlights: [
       'Async/await API for iOS and macOS',
       'Authenticated clone and push with typed diffs',
@@ -200,6 +205,7 @@ export const projects: Project[] = [
     licence: 'MIT',
     summary:
       'A tmux plugin that restores AI coding agent sessions after a crash or reboot.',
+    tagline: 'restore AI agent sessions after a crash',
     highlights: [
       'Autosaves each pane’s agent and session ID in the background',
       'Restores sessions and resumes each agent',
@@ -244,6 +250,7 @@ export const projects: Project[] = [
     role: 'Creator',
     summary:
       'A native iOS code editor and Git client built with SwiftUI.',
+    tagline: 'native iOS code editor and Git client',
     highlights: [
       'Multi-tab editor with syntax highlighting and in-file search',
       'Clone, commit, push, pull, diff and branch switching',
@@ -273,6 +280,7 @@ export const projects: Project[] = [
     role: 'Frontend Engineering Lead & Owner',
     summary:
       'The frontend of AutoKitteh, an open-source durable-execution platform where developers write workflows in plain Python.',
+    tagline: 'the frontend of AutoKitteh, a durable-execution platform',
     highlights: [
       'Web console for projects, deployments and live session monitoring',
       'Production AI chatbot on Next.js with multi-model support and vector search',
@@ -301,6 +309,7 @@ export const projects: Project[] = [
     year: '2016 — 2019',
     role: 'Founding Full-Stack Engineer',
     summary: bySlug['iDream'].description,
+    tagline: 'a Healthy Aging companion app',
     highlights: ['Concept to App Store and Google Play launch', 'React Native, Redux and Sagas stack'],
     links: [],
     screenshots: [],

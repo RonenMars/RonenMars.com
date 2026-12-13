@@ -159,12 +159,12 @@
   --maw-button-secondary-fg: var(--maw-text-primary);
   --maw-button-secondary-border: var(--maw-border-control);
   --maw-button-link-fg: var(--maw-accent-engineering);
-  --maw-terminal-bg: var(--maw-bg-panel);
+  --maw-terminal-bg: var(--maw-bg-deep); /* as drawn in 30:493; the Figma variable still says bg/panel */
   --maw-terminal-prompt: var(--maw-accent-engineering);
   --maw-terminal-command: var(--maw-text-primary);
   --maw-terminal-output: var(--maw-text-secondary);
   --maw-terminal-success: var(--maw-status-success);
-  --maw-terminal-error: var(--maw-status-error);
+  --maw-terminal-error: var(--maw-accent-experimentation); /* as 30:493; the variable still says status/error */
   --maw-component-focus-ring: var(--maw-focus-ring);
 
   --maw-font-display: 'Archivo', 'Archivo Fallback', 'Arial Black', system-ui, sans-serif;
