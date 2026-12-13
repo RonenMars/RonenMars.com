@@ -2,12 +2,13 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import ArticleCard from '../../components/blog/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
-import { writing } from '../../data/cv.js';
 import { getPosts } from '../../lib/blog';
 
-const posts = await getPosts();
+const entries = await getPosts();
+const posts = entries.filter((p) => p.data.type === 'article' || p.data.type === 'note');
+const external = entries.filter((p) => p.data.type === 'external');
 const years = [...new Set(posts.map((p) => p.data.pubDate.getUTCFullYear()))];
-const count = posts.length + 1; // + the Medium article
+const count = posts.length + external.length;
 // Topic chips: tags that narrow the list, so a tag every post carries is left out.
 const topics = [...new Set(posts.flatMap((p) => p.data.tags))].filter(
   (t) => !posts.every((p) => p.data.tags.includes(t)),
@@ -78,17 +79,19 @@ const example = posts[0]?.data.tags[0]?.replaceAll('-', ' ');
       <section aria-labelledby="elsewhere">
         <h2 class="t-group" id="elsewhere">Elsewhere</h2>
         <ol class="topics" role="list">
-          <li class="topic" data-tags="">
-            <p class="t-meta">Medium · BigPanda Engineering</p>
-            <h3>
-              <a href={writing.href}>
-                {writing.title}
-                <Icon name="external" size={14} class="ext" />
-                <span class="sr-only">(on Medium)</span>
-              </a>
-            </h3>
-            <p class="t-desc">{writing.description}</p>
-          </li>
+          {external.map(({ data }) => (
+            <li class="topic" data-tags="">
+              <p class="t-meta">{data.publisher}</p>
+              <h3>
+                <a href={data.externalUrl}>
+                  {data.title}
+                  <Icon name="external" size={14} class="ext" />
+                  <span class="sr-only">(on Medium)</span>
+                </a>
+              </h3>
+              <p class="t-desc">{data.description}</p>
+            </li>
+          ))}
         </ol>
       </section>
       <div class="help-foot">
