@@ -16,6 +16,10 @@ export async function getPosts({ includeDrafts = showDrafts } = {}): Promise<Pos
 
 export const postUrl = (post: Post) => `/blog/${post.id}/`;
 
+/** The canonical URL when it is on another site; undefined when the post's own page is canonical. */
+export const offsiteCanonical = ({ data }: Post) =>
+  data.canonicalUrl ?? (data.type === 'external' ? data.externalUrl : undefined);
+
 export function readingMinutes(body = ''): number {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 230));

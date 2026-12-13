@@ -7,7 +7,7 @@ import ArticleNavigation from '../components/blog/ArticleNavigation.astro';
 import SeriesNavigation from '../components/blog/SeriesNavigation.astro';
 import ArticleCard from '../components/blog/ArticleCard.astro';
 import Icon from '../components/Icon.astro';
-import { type Post, postUrl, seriesPosts, relatedPosts } from '../lib/blog';
+import { type Post, offsiteCanonical, postUrl, seriesPosts, relatedPosts } from '../lib/blog';
 import '../styles/prose.css';
 
 interface Props {
@@ -20,11 +20,12 @@ interface Props {
 }
 
 const { post, posts, older, newer, headings } = Astro.props;
-const { title, description, pubDate, updatedDate, author, heroImage, heroImageAlt, tags, toc, cta, draft } = post.data;
+const { title, description, pubDate, updatedDate, author, heroImage, heroImageAlt, tags, toc, cta, draft, type, externalUrl } =
+  post.data;
 
 const ogImage = heroImage ? (await getImage({ src: heroImage, width: 1200, format: 'jpg' })).src : undefined;
 const url = new URL(postUrl(post), Astro.site).href;
-const jsonLd = {
+const blogPosting = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: title,
@@ -37,6 +38,13 @@ const jsonLd = {
   ...(ogImage && { image: new URL(ogImage, Astro.site).href }),
   ...(tags.length && { keywords: tags.join(', ') }),
 };
+// An external entry is a page about an article that lives elsewhere, and a talk is not a posting.
+const jsonLd =
+  type === 'external'
+    ? { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, isBasedOn: externalUrl }
+    : type === 'talk'
+      ? undefined
+      : blogPosting;
 const sections = headings.filter((h) => h.depth === 2 || h.depth === 3);
 // `toc: false` hides it; unset shows it once there are three or more `##` sections.
 const showToc = toc ?? headings.filter((h) => h.depth === 2).length >= 3;
@@ -53,6 +61,7 @@ const related = relatedPosts(post, posts);
   publishedTime={pubDate}
   modifiedTime={updatedDate}
   noindex={draft}
+  canonical={offsiteCanonical(post)}
   jsonLd={jsonLd}
 >
   <main id="main">
