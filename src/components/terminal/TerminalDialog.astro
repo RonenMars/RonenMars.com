@@ -100,22 +100,37 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
     // Safari does not focus a clicked button, so the browser alone cannot put focus back on it.
     dialog.addEventListener('close', () => opener?.focus());
 
-    // Phones draw the keyboard over the page: lift the sheet by the part it covers.
+    // iOS draws the keyboard over the page and may also move the visible part (offsetTop), so the
+    // dialog follows that part, not the page. A pinch zoom changes both too, and must not squeeze it.
     const view = window.visualViewport;
-    view?.addEventListener('resize', () => {
-      dialog.style.setProperty('--keyboard', `${Math.max(0, innerHeight - view.height * view.scale)}px`);
-    });
+    const log = dialog.querySelector('.log')!;
+    const fit = (e: Event) => {
+      if (!view || view.scale > 1.01) return;
+      dialog.style.setProperty('--view-top', `${view.offsetTop}px`);
+      dialog.style.setProperty('--view-height', `${view.height}px`);
+      if (e.type === 'resize') log.scrollTop = log.scrollHeight;
+    };
+    view?.addEventListener('resize', fit);
+    view?.addEventListener('scroll', fit);
   }
 </script>
 
 <style>
+  /* The inset box is the visible part of the page (the script sets it, for the keyboard). The
+     clamp ignores the offset iOS 26 can leave behind once the keyboard is gone. A sheet fills the box,
+     with a gap above when there is room. */
   dialog {
-    --keyboard: 0px;
+    --view-top: 0px;
+    --view-height: 100dvh;
+    --top: clamp(0px, var(--view-top), 100% - var(--view-height));
+    container-type: size;
     flex-direction: column;
+    inset: var(--top) 0 max(0px, 100% - var(--top) - var(--view-height));
     width: 100%;
     max-width: none;
-    max-height: calc(100dvh - var(--keyboard) - var(--maw-space-48));
-    margin: auto 0 var(--keyboard);
+    height: auto;
+    max-height: none;
+    margin: clamp(0px, var(--view-height) - 500px, var(--maw-space-48)) auto 0;
     padding: 0;
     border: 1px solid var(--maw-border-control);
     background: var(--maw-terminal-bg);
@@ -162,23 +177,35 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
     cursor: pointer;
   }
   .close:focus-visible,
+  .log:focus-visible,
   .log :global(a:focus-visible) {
     outline: 2px solid var(--maw-component-focus-ring);
     outline-offset: 2px;
   }
+  .log:focus-visible {
+    outline-offset: -2px; /* .body clips the outside */
+  }
 
+  /* Only the log scrolls, so the input line under it is always in view. */
   .body {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     gap: var(--maw-space-8);
+    min-height: 0;
     padding: 20px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: clip;
   }
   .log {
     display: flex;
     flex-direction: column;
     gap: var(--maw-space-8);
+    min-height: 0;
+    /* Up to the edges of .body, so the focus ring of a link is not cut off. */
+    margin: -20px -20px calc(-1 * var(--maw-space-8));
+    padding: 20px 20px var(--maw-space-8);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .log:empty {
     display: none;
@@ -216,6 +243,7 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
   }
 
   .line {
+    flex: none;
     display: flex;
     gap: var(--maw-space-8);
   }
@@ -260,6 +288,24 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
     gap: var(--maw-space-8);
     padding: 0 20px max(20px, env(safe-area-inset-bottom));
   }
+  /* A keyboard on a small phone: one row of chips. On a phone held sideways: the input line alone. */
+  @container (height < 340px) {
+    .chips {
+      flex-wrap: nowrap;
+      margin-top: -5px;
+      padding-top: 5px; /* room for the focus ring */
+      overflow-x: auto;
+    }
+    .chips > :global(*) {
+      flex: none;
+    }
+  }
+  @container (height < 180px) {
+    .chips,
+    .idle {
+      display: none;
+    }
+  }
 
   @media (pointer: coarse) {
     .log :global(a) {
@@ -281,6 +327,13 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
     dialog {
       width: calc(100% - 2 * var(--maw-margin));
       max-width: 720px;
+    }
+  }
+  @media (min-width: 768px) and (min-height: 500px) {
+    dialog {
+      container-type: normal;
+      height: fit-content;
+      max-height: calc(var(--view-height) - var(--maw-space-48));
       margin: auto;
     }
   }
