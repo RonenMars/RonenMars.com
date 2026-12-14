@@ -1,7 +1,8 @@
 ---
 // The optional terminal (Figma Terminal window 30:493, rules on board 30:428). The shell is static and
 // shows the Idle state; its behaviour (lib/terminal/dialog.ts) and /terminal.json load on the first open.
-// Any [data-open-terminal] button opens it, and so does the ` key. Without JS the buttons are hidden
+// Any [data-open-terminal] button opens it, and so do the ` key and Cmd+K or Ctrl+K
+// (lib/terminal/shortcut.ts). Without JS the buttons are hidden
 // (SiteLayout's <noscript> style) and the message from 105:974 shows instead.
 import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
@@ -50,6 +51,8 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
 </noscript>
 
 <script>
+  import { handleShortcut, isMac, shortcut } from '../../lib/terminal/shortcut';
+
   const dialog = document.querySelector<HTMLDialogElement>('#terminal');
   if (dialog) {
     let terminal: Promise<{ run(line: string): void }> | undefined;
@@ -67,9 +70,20 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
       });
     };
 
+    const mac = isMac(navigator);
+    const { text, keys } = shortcut(mac);
     for (const button of document.querySelectorAll('[data-open-terminal]')) {
       button.addEventListener('click', () => open(button));
+      button.setAttribute('aria-keyshortcuts', keys);
+      button.querySelector('.keys')!.textContent = text;
     }
+    document.addEventListener('keydown', (e) => {
+      handleShortcut(e, mac, {
+        open: dialog.open,
+        show: () => open(document.activeElement),
+        close: () => dialog.close(),
+      });
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
       if ((e.target as Element).closest?.('input:not([type="radio"]), textarea, select, [contenteditable]')) return;

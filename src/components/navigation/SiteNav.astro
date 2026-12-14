@@ -2,17 +2,20 @@
 // Site navigation (Figma Nav/Desktop 24:74, Nav/Mobile 24:94, Nav/Link 97:796, menu open 105:837).
 // One DOM for both layouts: below 1280 #site-menu is a disclosure panel under the bar, which pushes
 // the page down; from 1280 its children sit in the bar. The theme switch renders once, so its radios
-// stay one group. "Open terminal" opens components/terminal/TerminalDialog.astro.
+// stay one group. The terminal button opens components/terminal/TerminalDialog.astro, whose script
+// swaps in the Mac shortcut.
 import Wordmark from '../brand/Wordmark.astro';
 import Button from '../ui/Button.astro';
 import ThemeSwitch from '../ui/ThemeSwitch.astro';
 import { destinations, resume } from '../../data/nav.js';
+import { shortcut } from '../../lib/terminal/shortcut';
 
 interface Props {
   /** Destination id (src/data/nav.js) marked as the current page. */
   current?: string;
 }
 const { current } = Astro.props;
+const { text, keys } = shortcut(false);
 ---
 
 <header class="site-header">
@@ -38,7 +41,19 @@ const { current } = Astro.props;
       <div class="actions">
         <ThemeSwitch />
         <div class="buttons">
-          <Button kind="secondary" data-open-terminal aria-haspopup="dialog">Open terminal</Button>
+          <Button
+            kind="secondary"
+            data-open-terminal
+            aria-haspopup="dialog"
+            aria-label="Open terminal"
+            aria-keyshortcuts={keys}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m2 3 5 5-5 5M8 13h6"></path>
+            </svg>
+            <span class="keys">{text}</span>
+            <span class="touch">Terminal</span>
+          </Button>
           <Button href={resume.href} download>CV</Button>
         </div>
       </div>
@@ -164,6 +179,23 @@ const { current } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--maw-space-12);
+  }
+  .keys {
+    min-width: 8ch; /* "(Ctrl+K)", so the shorter "(Cmd+K)" shifts nothing */
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .touch {
+    display: none;
+  }
+  /* No keyboard to press the shortcut on. */
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+    .touch {
+      display: inline;
+    }
   }
 
   @media (min-width: 1280px) {
