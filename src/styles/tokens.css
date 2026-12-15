@@ -130,6 +130,9 @@
   --maw-brand-wordmark-mars: #f4f7fb;
   --maw-brand-wordmark-agentic: #4e98e3;
   --maw-brand-wordmark-workshop: #d6791a;
+  /* Personal signature (S2 Blade Blue Streak): the AGENTIC brand primitive, fixed in both themes (gate4.md §4).
+     Not a Figma variable; decorative, so it has no contrast gate. */
+  --maw-brand-signature: #4e98e3;
 }
 
 :root[data-theme='light'] {

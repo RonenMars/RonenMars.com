@@ -26,6 +26,9 @@ const FIGMA = {
   },
 };
 
+// Brand tokens the spec defines outside Figma (gate4.md §4), held to their value like the Figma ones.
+const SPEC = { 'brand-signature': '#4e98e3' };
+
 const css = readFileSync('src/styles/tokens.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const block = (selector) => {
   const start = css.indexOf(selector);
@@ -44,10 +47,11 @@ const fail = (msg) => {
 };
 
 for (const theme of ['dark', 'light']) {
-  for (const [name, hex] of Object.entries(FIGMA[theme])) {
+  const expected = { ...FIGMA[theme], ...SPEC };
+  for (const [name, hex] of Object.entries(expected)) {
     if (CSS[theme][name] !== hex) fail(`drift ${theme} --maw-${name}: css ${CSS[theme][name]} figma ${hex}`);
   }
-  for (const name of Object.keys(CSS[theme])) if (!(name in FIGMA[theme])) fail(`drift ${theme} --maw-${name}: not in Figma`);
+  for (const name of Object.keys(CSS[theme])) if (!(name in expected)) fail(`drift ${theme} --maw-${name}: not in Figma`);
 }
 
 const lum = (hex) => {
