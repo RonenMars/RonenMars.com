@@ -117,10 +117,6 @@
   margin-top: 3px;
   background: var(--maw-bg-panel);
 }
-.art-pane .px-icon {
-  width: 28%;
-  height: auto;
-}
 .art-lines {
   flex: 1;
   display: grid;

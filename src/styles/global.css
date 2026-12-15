@@ -237,10 +237,6 @@ pre {
   margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
-.px-icon {
-  flex: none;
-  image-rendering: pixelated;
-}
 
 /* ---------- Buttons ---------- */
 
