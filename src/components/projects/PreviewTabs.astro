@@ -1,0 +1,164 @@
+---
+// Preview tabs (Figma 97:819): the WAI-ARIA APG Tabs pattern with automatic activation, one tab per capture.
+// Before the script runs, CSS shows the capture the layout picks (mobile below 1280, desktop from 1280 up)
+// and hides the tablist, so the inactive capture stays display:none and, being lazy, is never fetched (D13).
+// The script selects that same tab and takes over. Without JS, SiteLayout's <noscript> style hides the
+// tablist and stacks every panel under its heading.
+import ProjectScreenshot from './ProjectScreenshot.astro';
+import type { ProjectScreenshot as Shot } from '../../data/projects';
+
+interface Props {
+  shots: Shot[];
+  sizes: (shot: Shot) => string;
+}
+const { shots, sizes } = Astro.props;
+const label = (s: Shot) => (s.viewport === 'desktop' ? 'Desktop' : 'Mobile');
+---
+
+<div class="preview-tabs" data-tabs>
+  <div class="tablist" role="tablist" aria-label="Preview">
+    {
+      shots.map((s, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`preview-tab-${i}`}
+          aria-controls={`preview-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-viewport={s.viewport}
+        >
+          {label(s)}
+        </button>
+      ))
+    }
+  </div>
+  {
+    shots.map((s, i) => (
+      <div
+        class={`panel panel-${s.viewport}`}
+        role="tabpanel"
+        id={`preview-panel-${i}`}
+        aria-labelledby={`preview-tab-${i}`}
+        tabindex="0"
+      >
+        <h2 class="panel-title">{label(s)}</h2>
+        <ProjectScreenshot class={`shot-${s.viewport}`} shot={s} sizes={sizes(s)} />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { tabForKey } from '../../lib/tabs';
+
+  const wide = matchMedia('(min-width: 1280px)').matches ? 'desktop' : 'mobile';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+    const select = (i: number) =>
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+
+    select(Math.max(0, tabs.findIndex((t) => t.dataset.viewport === wide)));
+    root.dataset.ready = '';
+
+    tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+    root.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+      const ev = e as KeyboardEvent;
+      const next = tabForKey(ev.key, tabs.indexOf(document.activeElement as HTMLButtonElement), tabs.length);
+      if (next === null) return;
+      ev.preventDefault();
+      select(next);
+      tabs[next].focus();
+    });
+  });
+</script>
+
+<style>
+  /* The page's .preview rules size the captures inside the panels. */
+  .preview-tabs {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--maw-space-12);
+  }
+
+  /* Tabs: a row of Chips, as the theme switch draws them. */
+  .tablist {
+    display: flex;
+  }
+  [role='tab'] {
+    position: relative;
+    padding: 14px var(--maw-space-16);
+    border: 1px solid var(--maw-border-control);
+    border-radius: 0;
+    background: none;
+    color: var(--maw-text-secondary);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  [role='tab'] + [role='tab'] {
+    margin-left: -1px;
+  }
+  [role='tab']:hover {
+    z-index: 1;
+    border-color: var(--maw-accent-engineering);
+    color: var(--maw-accent-engineering);
+  }
+  [role='tab'][aria-selected='true'] {
+    z-index: 1;
+    border-color: var(--maw-button-primary-bg);
+    background: var(--maw-button-primary-bg);
+    color: var(--maw-button-primary-fg);
+  }
+  [role='tab']:focus-visible {
+    z-index: 2;
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--maw-space-12);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel:focus-visible {
+    outline: 2px solid var(--maw-focus-ring);
+    outline-offset: 2px;
+  }
+  /* The tab names the panel; the heading is for the stacked no-JS layout only. */
+  .panel-title {
+    display: none;
+    color: var(--maw-text-muted);
+    font: 500 12px/16px var(--maw-font-mono);
+    letter-spacing: 0.96px;
+    text-transform: uppercase;
+  }
+
+  /* Until the script has picked a tab: the layout's capture shows, and the tablist holds its space unseen. */
+  .preview-tabs:not([data-ready]) .tablist {
+    visibility: hidden;
+  }
+  .preview-tabs:not([data-ready]) .panel-desktop {
+    display: none;
+  }
+  @media (min-width: 1280px) {
+    .preview-tabs:not([data-ready]) .panel-desktop {
+      display: flex;
+    }
+    .preview-tabs:not([data-ready]) .panel-mobile {
+      display: none;
+    }
+  }
+</style>

@@ -8,6 +8,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import Button from '../../components/ui/Button.astro';
 import Tag from '../../components/ui/Tag.astro';
 import ProjectScreenshot from '../../components/projects/ProjectScreenshot.astro';
+import PreviewTabs from '../../components/projects/PreviewTabs.astro';
 import { projects, projectUrl, sentences } from '../../data/projects';
 
 export function getStaticPaths() {
@@ -33,9 +34,10 @@ const facts = [
   { label: 'STATUS', value: p.status },
 ].filter((f) => f.value);
 
-// Preview (101:897): one capture, picked by CSS: the mobile capture below 1280, the desktop one from 1280 up.
+// Preview (101:897): one capture, or tabs between captures (PreviewTabs) when the project has more than one.
 const shots = p.screenshots;
-const both = shots.some((s) => s.viewport === 'mobile') && shots.some((s) => s.viewport === 'desktop');
+const sizes = (s: (typeof shots)[number]) =>
+  s.viewport === 'desktop' ? '(min-width: 1440px) 1344px, calc(100vw - 40px)' : '260px';
 
 const url = new URL(projectUrl(p), Astro.site).href;
 const jsonLd = {
@@ -116,17 +118,15 @@ const jsonLd = {
       </div>
     </header>
 
-    {/* Preview (101:984, 101:897). Same markup at every width; CSS shows one capture. */}
+    {/* Preview (101:984, 101:897). */}
     {
       shots.length > 0 && (
-        <section class:list={['preview', { both }]} aria-label="Preview">
-          {shots.map((s) => (
-            <ProjectScreenshot
-              class={`shot-${s.viewport}`}
-              shot={s}
-              sizes={s.viewport === 'desktop' ? '(min-width: 1440px) 1344px, calc(100vw - 40px)' : '260px'}
-            />
-          ))}
+        <section class="preview" aria-label="Preview">
+          {shots.length > 1 ? (
+            <PreviewTabs shots={shots} sizes={sizes} />
+          ) : (
+            <ProjectScreenshot class={`shot-${shots[0].viewport}`} shot={shots[0]} sizes={sizes(shots[0])} />
+          )}
         </section>
       )
     }
@@ -284,9 +284,6 @@ const jsonLd = {
     width: 260px;
     max-width: 100%;
   }
-  .preview.both :global(.shot-desktop) {
-    display: none;
-  }
 
   /* Case study. */
   .case {
@@ -358,12 +355,6 @@ const jsonLd = {
     }
     .preview {
       padding-bottom: var(--maw-space-64);
-    }
-    .preview.both :global(.shot-desktop) {
-      display: block;
-    }
-    .preview.both :global(.shot-mobile) {
-      display: none;
     }
     .case {
       padding-bottom: var(--maw-space-96);
