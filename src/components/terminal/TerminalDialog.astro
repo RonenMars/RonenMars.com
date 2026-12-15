@@ -17,6 +17,7 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
     <button class="close" type="button">Close</button>
   </div>
   <div class="body">
+    <p class="signature" aria-hidden="true">~/mars/agentic/workshop</p>
     <div class="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
     <div class="line">
       <label for="terminal-input"><span class="sr-only">Command</span><span aria-hidden="true">ronen@maw:~$</span></label>
@@ -158,6 +159,12 @@ const suggestions = ['whoami', 'projects', 'writing', 'contact', 'help'];
   .title-bar h2 {
     margin-right: auto;
     font: inherit;
+  }
+  .signature {
+    flex: none;
+    color: var(--maw-text-muted);
+    font: 400 12px/18px var(--maw-font-mono);
+    overflow-wrap: anywhere;
   }
   .label {
     color: var(--maw-accent-experimentation);
