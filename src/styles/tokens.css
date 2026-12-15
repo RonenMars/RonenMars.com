@@ -169,6 +169,11 @@
   --maw-terminal-success: var(--maw-status-success);
   --maw-terminal-error: var(--maw-accent-experimentation); /* as 30:493; the variable still says status/error */
   --maw-component-focus-ring: var(--maw-focus-ring);
+  /* Code-line tints: 12% of a semantic colour over bg-deep, so they follow the theme. Not Figma variables;
+     check-tokens reads these three lines and gates text contrast and the line-edge bar on each tint. */
+  --maw-code-highlight-bg: color-mix(in srgb, var(--maw-accent-engineering) 12%, var(--maw-bg-deep));
+  --maw-code-add-bg: color-mix(in srgb, var(--maw-status-success) 12%, var(--maw-bg-deep));
+  --maw-code-remove-bg: color-mix(in srgb, var(--maw-status-error) 12%, var(--maw-bg-deep));
 
   --maw-font-display: 'Archivo', 'Archivo Fallback', 'Arial Black', system-ui, sans-serif;
   --maw-font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible Next Fallback', system-ui, sans-serif;

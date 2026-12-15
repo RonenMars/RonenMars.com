@@ -255,23 +255,30 @@ const related = type === 'external' ? [] : relatedPosts(post, posts);
     win.className = 'code-win';
     const bar = document.createElement('div');
     bar.className = 'code-bar';
-    const lang = document.createElement('span');
-    lang.textContent = pre.dataset.language && pre.dataset.language !== 'plaintext' ? pre.dataset.language : 'code';
+    const lang = pre.dataset.language && pre.dataset.language !== 'plaintext' ? pre.dataset.language : 'code';
+    const label = document.createElement('span');
+    // A filename (```ts title="src/foo.ts") replaces the language in the bar.
+    label.textContent = pre.dataset.title || lang;
+    if (pre.dataset.title) label.className = 'code-title';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'code-copy';
     btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', `Copy ${lang.textContent} code`);
+    btn.setAttribute('aria-label', `Copy ${pre.dataset.title || lang} code`);
     btn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(pre.innerText);
+        // Copy the code as it reads after a diff: removed lines out, no markers (the +/- signs are CSS).
+        const lines = [...pre.querySelectorAll<HTMLElement>('.line')].filter((l) => !l.matches('.diff.remove'));
+        await navigator.clipboard.writeText(
+          lines.length ? lines.map((l) => (l.textContent ?? '').trimEnd()).join('\n') : pre.innerText,
+        );
         btn.textContent = 'Copied';
       } catch {
         btn.textContent = 'Failed';
       }
       setTimeout(() => (btn.textContent = 'Copy'), 2000);
     });
-    bar.append(lang, btn);
+    bar.append(label, btn);
     pre.before(win);
     win.append(bar, pre);
     // A scrollable block must be reachable by keyboard.
