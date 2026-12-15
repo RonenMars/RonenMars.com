@@ -1,6 +1,7 @@
 // Checks a production build in dist/. Run after `npm run build`: npm run check:dist. Exit 1 on any failure.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
 const DIST = 'dist';
@@ -33,6 +34,12 @@ for (const slug of drafts) {
   if (existsSync(join(DIST, 'blog', slug))) fail(`draft ${slug}: dist/blog/${slug}/ exists`);
   for (const file of built) if (read(DIST, file).includes(`/blog/${slug}/`)) fail(`draft ${slug}: linked in ${file}`);
 }
+
+// The CSP in vercel.json allows inline code only by sha256: every inline <script> and <style> in dist/ must be listed in it.
+const csp = JSON.parse(readFileSync('vercel.json', 'utf8'))
+  .headers.flatMap((h) => h.headers)
+  .find((h) => h.key === 'Content-Security-Policy').value;
+const cspHash = (body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
 
 const tags = (html, name) => html.match(new RegExp(`<${name}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, 'gi')) ?? [];
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}(?:=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))|(?=[\\s/>]))`, 'i'));
@@ -70,13 +77,20 @@ for (const page of pages) {
     for (const name of ['alt', 'width', 'height']) if (!attr(img, name)) fail(`${page}: img without ${name}: ${img}`);
   }
 
+  for (const [, body] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    if (!csp.includes(cspHash(body))) fail(`${page}: inline style ${cspHash(body)} is not in the CSP in vercel.json`);
+  }
+
   const local = new Set();
   let bytes = 0;
   for (const [, attrs, body] of scripts) {
     const tag = `<script${attrs}>`;
     if (value(tag, 'type') === 'application/ld+json') continue;
     const src = value(tag, 'src');
-    if (src === undefined) bytes += gzipSync(body).length;
+    if (src === undefined) {
+      bytes += gzipSync(body).length;
+      if (!csp.includes(cspHash(body))) fail(`${page}: inline script ${cspHash(body)} is not in the CSP in vercel.json`);
+    }
     else if (src.startsWith('/') && !src.startsWith('//')) withImports(src.slice(1), local);
     else fail(`${page}: third-party script ${src}`);
   }
