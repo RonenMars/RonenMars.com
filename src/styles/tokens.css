@@ -180,6 +180,23 @@
   --maw-font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, Menlo, monospace;
   --maw-font-serif: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, serif;
 
+  /* Fluid type: each size runs from its 390 px value to its 1440 px value (Figma mobile and desktop styles), clamped outside.
+     The rem terms keep browser zoom and text-size settings working (WCAG 1.4.4), and no size is plain vw.
+     Line heights interpolate with the size so a heading's leading never steps at a breakpoint.
+     The slope is fitted through the two endpoints 0.05 px outside the range, so the clamp lands exactly on min at 390 and max at 1440. */
+  --maw-font-size-h2: clamp(1.75rem, 1.28027rem + 1.91429vw, 3rem); /* 28 to 48 */
+  --maw-line-height-h2: clamp(2rem, 1.57670rem + 1.72381vw, 3.125rem); /* 32 to 50 */
+  --maw-font-size-h3: clamp(1.25rem, 1.05884rem + 0.77143vw, 1.75rem); /* 20 to 28 */
+  --maw-line-height-h3: clamp(1.625rem, 1.43384rem + 0.77143vw, 2.125rem); /* 26 to 34 */
+  --maw-font-size-lede: clamp(1.0625rem, 0.98741rem + 0.29524vw, 1.25rem); /* 17 to 20 */
+  --maw-line-height-lede: clamp(1.625rem, 1.52670rem + 0.39048vw, 1.875rem); /* 26 to 30 */
+  --maw-font-size-body-s: clamp(0.9375rem, 0.88562rem + 0.20000vw, 1.0625rem); /* 15 to 17 */
+  --maw-line-height-body-s: clamp(1.375rem, 1.27670rem + 0.39048vw, 1.625rem); /* 22 to 26 */
+  --maw-font-size-title: clamp(2rem, 1.71598rem + 1.15238vw, 2.75rem); /* 32 to 44, article title */
+  --maw-line-height-title: clamp(2.375rem, 2.09098rem + 1.15238vw, 3.125rem); /* 38 to 50 */
+  --maw-font-size-body: clamp(1rem, 0.97134rem + 0.10476vw, 1.0625rem); /* 16 to 17, the page base */
+  --maw-line-height-body: clamp(1.5625rem, 1.51062rem + 0.20000vw, 1.6875rem); /* 25 to 27 */
+
   --maw-space-4: 4px;
   --maw-space-8: 8px;
   --maw-space-12: 12px;
