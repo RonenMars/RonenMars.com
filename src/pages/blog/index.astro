@@ -7,7 +7,7 @@ import PublicationRow from '../../components/blog/PublicationRow.astro';
 import Chip from '../../components/ui/Chip.astro';
 import Button from '../../components/ui/Button.astro';
 import portrait from '../../assets/portrait.jpg';
-import { getPosts, allSeries, seriesUrl } from '../../lib/blog';
+import { getPosts, allSeries, seriesUrl, postUrl, offsiteCanonical } from '../../lib/blog';
 
 const posts = await getPosts();
 // Newest first; a series sits where its newest part is.
@@ -19,6 +19,29 @@ const rows = [
     series,
   })),
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+// Published posts that live on this site; external entries and talks have no BlogPosting of their own.
+const blogPosts = posts
+  .filter((post) => !post.data.draft && !offsiteCanonical(post) && ['article', 'note'].includes(post.data.type))
+  .map((post) => ({
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    url: new URL(postUrl(post), Astro.site).href,
+    datePublished: post.data.pubDate.toISOString(),
+  }));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': 'https://www.ronenmars.com/blog/#blog',
+  name: 'Writing — Ronen Mars',
+  url: 'https://www.ronenmars.com/blog/',
+  description: 'Articles by Ronen Mars on frontend architecture, developer tooling, and building Threadbase.',
+  inLanguage: 'en',
+  author: { '@id': 'https://www.ronenmars.com/#person' },
+  publisher: { '@id': 'https://www.ronenmars.com/#person' },
+  isPartOf: { '@id': 'https://www.ronenmars.com/#website' },
+  ...(blogPosts.length && { blogPost: blogPosts }),
+};
 
 const filters = [
   { kind: '', label: 'All' },
@@ -32,6 +55,7 @@ const filters = [
 <SiteLayout
   title="Writing — Ronen Mars"
   description="Articles by Ronen Mars on frontend architecture, developer tooling, and building Threadbase."
+  jsonLd={jsonLd}
   current="writing"
 >
   <main id="main" class="blog">

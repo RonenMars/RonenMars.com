@@ -78,15 +78,28 @@ const workshopProposition =
   'Mars Agentic Workshop is Ronen Mars’s independent engineering workshop — a place to build open-source developer tools, experiment with AI and explore new approaches to software engineering.';
 
 const description = `${contact.name}, Senior Software Engineer. ${identity.tagline}`;
-const jsonLd = {
-  '@context': 'https://schema.org',
+const personId = 'https://www.ronenmars.com/#person';
+const person = {
   '@type': 'Person',
+  '@id': personId,
   name: contact.name,
   url: 'https://www.ronenmars.com/',
   jobTitle: 'Senior Software Engineer',
   address: { '@type': 'PostalAddress', addressLocality: 'Rishon LeZion', addressCountry: 'IL' },
   sameAs: [`https://${contact.github}`, `https://${contact.linkedin}`],
 };
+const webSite = {
+  '@type': 'WebSite',
+  '@id': 'https://www.ronenmars.com/#website',
+  name: 'Ronen Mars',
+  alternateName: 'Mars Agentic Workshop',
+  url: 'https://www.ronenmars.com/',
+  description: workshopProposition,
+  inLanguage: 'en',
+  author: { '@id': personId },
+  publisher: { '@id': personId },
+};
+const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] };
 ---
 
 <SiteLayout title="Ronen Mars — Senior Software Engineer" description={description} jsonLd={jsonLd} current="home">
