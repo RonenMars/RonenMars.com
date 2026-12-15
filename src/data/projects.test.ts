@@ -22,16 +22,3 @@ test('a light screenshot that reuses the dark file is declared as a fallback', (
     }
   }
 });
-
-test('every relatedProjects slug in a post names a project', () => {
-  const posts = Object.entries(
-    import.meta.glob<string>('../content/blog/**/*.{md,mdx}', { query: '?raw', import: 'default', eager: true }),
-  );
-  expect(posts.length).toBeGreaterThan(0);
-  for (const [file, source] of posts) {
-    const frontmatter = source.split(/^---$/m)[1];
-    // Both YAML forms: `relatedProjects: [a, b]` and a block of `- a` lines.
-    const list = frontmatter.match(/^relatedProjects:(.*(?:\n[ \t]+-.*)*)/m)?.[1] ?? '';
-    for (const slug of list.match(/[\w-]*\w/g) ?? []) expect(slugs, file).toContain(slug);
-  }
-});

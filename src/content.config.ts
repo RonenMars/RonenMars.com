@@ -35,8 +35,6 @@ const blog = defineCollection({
           .regex(/^[\w-]{11}$/)
           .optional(),
         featured: z.boolean().default(false),
-        /** Project slugs from src/data/projects.ts. */
-        relatedProjects: z.array(z.string()).default([]),
         cta: z
           .object({
             text: z.string(),

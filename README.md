@@ -68,7 +68,6 @@ Frontmatter (the schema is `src/content.config.ts`, and a build fails on an inva
 | `publisher` | no | Where the original was published |
 | `canonicalUrl` | no | Only for a full copy of something published elsewhere. An `external` entry's canonical is its `externalUrl` |
 | `featured` | no | Defaults to `false` |
-| `relatedProjects` | no | List of project slugs from `src/data/projects.ts` |
 
 ## Drafts
 
