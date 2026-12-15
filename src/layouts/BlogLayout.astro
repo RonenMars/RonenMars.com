@@ -36,7 +36,7 @@ const blogPosting = {
   description,
   datePublished: pubDate.toISOString(),
   dateModified: (updatedDate ?? pubDate).toISOString(),
-  author: { '@type': 'Person', name: author, url: 'https://www.ronenmars.com/' },
+  author: { '@type': 'Person', '@id': 'https://www.ronenmars.com/#person', name: author, url: 'https://www.ronenmars.com/' },
   mainEntityOfPage: url,
   url,
   ...(ogImage && { image: new URL(ogImage, Astro.site).href }),
