@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Button from '../components/ui/Button.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
+import Signature from '../components/brand/Signature.astro';
 import portrait from '../assets/portrait.jpg';
 import { summary, jobs, education, contact } from '../data/cv.js';
 import { resume } from '../data/nav.js';
@@ -42,7 +43,7 @@ const description = summary[0];
       />
       <div class="head-text">
         <p class="kicker">About · Ronen Mars</p>
-        <h1 id="about-title">Ronen Mars</h1>
+        <h1 id="about-title"><Signature />Ronen Mars</h1>
         <p class="lede">{summary[0]}</p>
       </div>
     </section>
