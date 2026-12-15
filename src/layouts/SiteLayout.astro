@@ -83,13 +83,18 @@ const imageUrl = new URL(image, Astro.site).href;
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    <!-- Without JS the theme radios and the terminal button would do nothing, so they are hidden, and the mobile menu shows as a plain list. -->
+    <!-- Without JS the theme radios, the terminal button and the preview tabs would do nothing, so they are hidden; the mobile menu shows as a plain list and the preview panels stack. -->
     <noscript>
       <style>
         .theme-switch,
         [data-open-terminal],
-        .menu-btn {
+        .menu-btn,
+        .preview-tabs .tablist {
           display: none !important;
+        }
+        .preview-tabs .panel,
+        .preview-tabs .panel-title {
+          display: flex !important;
         }
         @media (max-width: 1279.98px) {
           .site-menu {
