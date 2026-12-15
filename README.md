@@ -16,7 +16,7 @@ Astro builds static HTML with no hydrated islands. The design is Mars Agentic Wo
 | `npm run lint` | Lint JS, JSX and TS with oxlint (it does not read `.astro` files) |
 | `npm test` | Unit tests with Vitest (`src/**/*.test.ts`) |
 | `npm run check:tokens` | Compare `tokens.css` with the Figma variables and check every colour pairing |
-| `npm run check:dist` | After a build: no draft in `dist/`, one `h1`, canonical, title and description per page, `alt` and dimensions on every image, first-load JS under 10 KB gzip |
+| `npm run check:dist` | After a build: no draft in `dist/`, one `h1`, canonical, title and description per page, `alt` and dimensions on every image, first-load JS under 10 KB gzip, every inline script and style listed by hash in the CSP in `vercel.json` |
 | `npm run new-post -- <slug> "Title"` | Create `src/content/blog/<slug>/index.md` as a draft with valid frontmatter |
 | `npm run cv:pdf` | Rebuild `public/Ronen_Mars_CV_frontend-upgraded.pdf` from `src/data/cv.js` (needs Chrome; the tool lives in `tools/cv-pdf/`) |
 | `npm run cv:dev` | Open the CV page in the browser with live reload at http://localhost:5173 (the same page `cv:pdf` prints) |
@@ -126,3 +126,15 @@ To turn them on:
 To turn them off, remove the variable and redeploy. Vercel custom events need a Pro plan and are not wired up.
 
 **Google Analytics 4** loads only on a production build with `PUBLIC_GA_ID` set (see `.env.example`), and only after the visitor clicks Accept in the consent banner. Decline, or no choice, means GA never loads. The footer's "Cookie settings" button re-opens the banner. Declining stops GA sending hits, but `_ga` cookies set earlier are not deleted. To turn GA off, remove `PUBLIC_GA_ID` and redeploy.
+
+## Security headers
+
+`vercel.json` sends a Content-Security-Policy (`default-src 'self'`) plus Referrer-Policy, X-Content-Type-Options, X-Frame-Options and Permissions-Policy on every route.
+Every script and stylesheet is a file served from the site itself.
+The exceptions are the theme script in `SiteLayout.astro` and the `<noscript>` style, which the policy allows by sha256 hash, and style attributes (`style-src-attr 'unsafe-inline'`, for syntax-highlighted code).
+Third parties are limited to Google Analytics (script, image and connect origins, loaded only after consent) and `www.youtube-nocookie.com` for talk embeds.
+
+Changing the theme script or the `<noscript>` style changes its hash.
+`npm run check:dist` fails and prints the new hash: copy it into the `Content-Security-Policy` value in `vercel.json`.
+A new third-party origin also needs adding there.
+The header is applied by Vercel, so check a change on a preview deployment: the browser console reports any `Content Security Policy` violation.
