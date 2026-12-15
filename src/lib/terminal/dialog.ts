@@ -51,7 +51,6 @@ export async function createTerminal(dialog: HTMLDialogElement): Promise<{ run(l
   if (!response.ok) throw new Error(`terminal.json: ${response.status}`);
   const data: SiteData = await response.json();
 
-  const body = dialog.querySelector<HTMLElement>('.body')!;
   const log = dialog.querySelector<HTMLElement>('[role="log"]')!;
   const hint = dialog.querySelector<HTMLElement>('.idle')!;
   const input = dialog.querySelector('input')!;
@@ -63,7 +62,7 @@ export async function createTerminal(dialog: HTMLDialogElement): Promise<{ run(l
     if (clear) log.replaceChildren();
     log.append(...lines.map(render));
     hint.hidden = !clear;
-    body.scrollTop = body.scrollHeight;
+    log.scrollTop = log.scrollHeight;
     const page = lines.find((l) => l.kind === 'success')?.href;
     if (page) location.assign(page);
   };

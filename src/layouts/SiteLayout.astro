@@ -83,7 +83,7 @@ const imageUrl = new URL(image, Astro.site).href;
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    <!-- Without JS the theme radios and "Open terminal" would do nothing, so they are hidden, and the mobile menu shows as a plain list. -->
+    <!-- Without JS the theme radios and the terminal button would do nothing, so they are hidden, and the mobile menu shows as a plain list. -->
     <noscript>
       <style>
         .theme-switch,
