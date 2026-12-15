@@ -91,6 +91,23 @@ for (const theme of ['dark', 'light']) {
   }
 }
 
+// Code-line tints (tokens.css `color-mix`): text must read on the tint (4.5) and the line-edge bar, in the source colour, must show against it (3).
+const mix = (a, b, pct) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * pct + parseInt(b.slice(i, i + 2), 16) * (1 - pct)).toString(16).padStart(2, '0')).join('');
+const TINTS = [...css.matchAll(/--maw-(code-[\w-]+):\s*color-mix\(in srgb,\s*var\(--maw-([\w-]+)\)\s*(\d+)%,\s*var\(--maw-([\w-]+)\)\)/g)];
+if (TINTS.length !== 3) fail(`expected 3 code-line tints in tokens.css, found ${TINTS.length}`);
+for (const theme of ['dark', 'light']) {
+  const t = CSS[theme];
+  for (const [, name, src, pct, base] of TINTS) {
+    const bg = mix(t[src], t[base], Number(pct) / 100);
+    for (const [fg, min] of [['text-primary', 4.5], ['text-secondary', 4.5], [src, 3]]) {
+      const r = ratio(t[fg], bg);
+      if (r < min) fail(`contrast ${theme} ${fg} on ${name} (${bg}): ${r.toFixed(2)} < ${min}`);
+    }
+  }
+  console.log(`${theme}: ${TINTS.length * 3} code-tint pairings checked`);
+}
+
 // Logotype isolation: only tokens.css and the wordmark component may read --maw-brand-wordmark-*.
 const ALLOWED = new Set(['src/styles/tokens.css', 'src/components/brand/Wordmark.astro']);
 const walk = (dir) =>

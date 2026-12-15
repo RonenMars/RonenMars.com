@@ -147,6 +147,83 @@
   cursor: pointer;
 }
 
+/* A filename in the bar (```ts title="src/foo.ts"). Keeps its case and truncates; the Copy button stays visible. */
+.code-bar .code-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--maw-text-secondary);
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Highlighted and diff lines (Shiki transformers). The line fills the block edge to edge, so the block drops
+   its own side padding and the lines carry it. A diff line shows its sign as well as its tint and a coloured edge bar, so colour is
+   never the only cue; the sign is generated content, which Copy leaves out. */
+.prose pre:is(.has-highlighted, .has-diff) {
+  padding-inline: 0;
+}
+.prose pre:is(.has-highlighted, .has-diff) .line {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: 20px;
+}
+.prose pre .line.highlighted {
+  background: var(--maw-code-highlight-bg);
+  box-shadow: inset 3px 0 0 var(--maw-accent-engineering);
+}
+.prose pre .line.diff::before {
+  position: absolute;
+  left: 8px;
+  font-weight: 700;
+}
+.prose pre .line.diff.add {
+  background: var(--maw-code-add-bg);
+  box-shadow: inset 3px 0 0 var(--maw-status-success);
+}
+.prose pre .line.diff.add::before {
+  content: '+';
+  content: '+' / 'added: ';
+  color: var(--maw-text-primary);
+}
+.prose pre .line.diff.remove {
+  background: var(--maw-code-remove-bg);
+  box-shadow: inset 3px 0 0 var(--maw-status-error);
+}
+.prose pre .line.diff.remove::before {
+  content: '-';
+  content: '-' / 'removed: ';
+  color: var(--maw-text-primary);
+}
+
+/* Callouts: > [!NOTE], > [!TIP], > [!WARNING]. The label is text, so the kind never rests on colour. */
+.prose .callout {
+  --callout-accent: var(--maw-accent-engineering);
+  padding: var(--maw-space-12) 20px var(--maw-space-16);
+  border: 1px solid var(--maw-border-decor);
+  border-left: 4px solid var(--callout-accent);
+  background: var(--maw-bg-panel);
+  font-size: 17px;
+  line-height: 28px;
+}
+.prose .callout-tip {
+  --callout-accent: var(--maw-status-success);
+}
+.prose .callout-warning {
+  --callout-accent: var(--maw-accent-experimentation);
+}
+.prose .callout > * + * {
+  margin-top: var(--maw-space-12);
+}
+.prose .callout-title {
+  color: var(--callout-accent);
+  font: 700 12px/16px var(--maw-font-mono);
+  letter-spacing: 0.96px;
+  text-transform: uppercase;
+}
+
 /* Tables scroll inside a focusable region (wrapped by the article script). */
 .table-scroll {
   max-width: 100%;

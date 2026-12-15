@@ -1,6 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { satteri } from '@astrojs/markdown-satteri';
+import { shikiConfig } from './src/lib/code-blocks.ts';
+import { callouts } from './src/lib/callouts.ts';
 
 export default defineConfig({
   site: 'https://www.ronenmars.com',
@@ -10,7 +13,7 @@ export default defineConfig({
   // Keep every <script> as a file: the GA ID is then in the JS bundle, never inlined into the HTML.
   vite: { build: { assetsInlineLimit: 0 } },
   markdown: {
-    // Both themes as CSS variables; prose.css picks one per site theme.
-    shikiConfig: { themes: { light: 'github-light-high-contrast', dark: 'github-dark' }, defaultColor: false },
+    shikiConfig,
+    processor: satteri({ hastPlugins: [callouts] }),
   },
 });

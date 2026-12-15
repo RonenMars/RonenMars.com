@@ -69,6 +69,28 @@ Frontmatter (the schema is `src/content.config.ts`, and a build fails on an inva
 | `canonicalUrl` | no | Only for a full copy of something published elsewhere. An `external` entry's canonical is its `externalUrl` |
 | `featured` | no | Defaults to `false` |
 
+## Writing code blocks and callouts
+
+Code blocks are fenced Markdown, highlighted by Shiki; every block gets a language label and a Copy button.
+
+| Want | Write |
+|---|---|
+| A filename in the block's bar | ` ```ts title="src/foo.ts" ` (single or double quotes; it replaces the language label) |
+| Highlight a line | end the line with `// [!code highlight]` (use the language's own comment: `#`, `<!-- -->`) |
+| Highlight lines by number | ` ```ts {1,3-4} ` (combines with `title`) |
+| Show a diff | end a line with `// [!code ++]` (added) or `// [!code --]` (removed) |
+
+Diff lines carry a `+` or `-` sign as well as a tint, and the notation comments are stripped from the output. Copy gives the code as it reads after the change: removed lines are left out, and no marker or sign is copied.
+
+Callouts are GitHub-style alerts, one of `NOTE`, `TIP` or `WARNING`:
+
+```md
+> [!NOTE]
+> The text of the callout, in Markdown.
+```
+
+A callout renders as an `<aside role="note">` with the kind as a visible label. A plain `>` quote stays a pull quote. The syntax is handled by `src/lib/callouts.ts` and `src/lib/code-blocks.ts`, and the styles are in `src/styles/prose.css`.
+
 ## Drafts
 
 A post is a draft until its frontmatter says `draft: false`.
