@@ -266,9 +266,8 @@
   font: 400 12px/18px var(--maw-font-mono);
 }
 
-@media (min-width: 768px) {
-  .prose h2 {
-    font-size: 28px;
-    line-height: 34px;
-  }
+/* The base rule above sets h2 to h4; h2 alone grows. */
+.prose h2 {
+  font-size: var(--maw-font-size-h3);
+  line-height: var(--maw-line-height-h3);
 }

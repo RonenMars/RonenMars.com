@@ -39,8 +39,8 @@ import Button from '../components/ui/Button.astro';
     font-family: var(--maw-font-display);
     font-weight: 800;
     font-stretch: 125%;
-    font-size: 28px;
-    line-height: 32px;
+    font-size: var(--maw-font-size-h2);
+    line-height: var(--maw-line-height-h2);
     text-transform: uppercase;
   }
   .lede {
@@ -63,10 +63,6 @@ import Button from '../components/ui/Button.astro';
     padding-top: var(--maw-space-8);
   }
   @media (min-width: 1280px) {
-    h1 {
-      font-size: 48px;
-      line-height: 50px;
-    }
     .not-found {
       padding-block: 120px 160px;
     }

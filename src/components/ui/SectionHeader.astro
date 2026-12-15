@@ -38,8 +38,8 @@ const Heading = `h${level}` as const;
     font-family: var(--maw-font-display);
     font-weight: 800;
     font-stretch: 125%;
-    font-size: 28px;
-    line-height: 32px;
+    font-size: var(--maw-font-size-h2);
+    line-height: var(--maw-line-height-h2);
     text-transform: uppercase;
   }
   .deck {
@@ -49,10 +49,6 @@ const Heading = `h${level}` as const;
   @media (min-width: 1280px) {
     .maw-section-header {
       gap: var(--maw-space-16);
-    }
-    .title {
-      font-size: 48px;
-      line-height: 50px;
     }
   }
 </style>

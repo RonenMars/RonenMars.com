@@ -86,7 +86,7 @@ const hero = data && data.type !== 'note' ? data.heroImage : undefined;
   }
   h1 {
     color: var(--maw-text-primary);
-    font: 600 32px/38px var(--maw-font-serif);
+    font: 600 var(--maw-font-size-title) / var(--maw-line-height-title) var(--maw-font-serif);
     overflow-wrap: break-word;
   }
   .deck {
@@ -129,11 +129,5 @@ const hero = data && data.type !== 'note' ? data.heroImage : undefined;
     display: block;
     width: 100%;
     height: auto;
-  }
-  @media (min-width: 768px) {
-    h1 {
-      font-size: 44px;
-      line-height: 50px;
-    }
   }
 </style>

@@ -387,7 +387,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
   }
   .proposition {
     color: var(--maw-text-secondary);
-    font: 400 17px/26px var(--maw-font-body);
+    font: 400 var(--maw-font-size-lede) / var(--maw-line-height-lede) var(--maw-font-body);
   }
   .actions {
     display: flex;
@@ -454,15 +454,15 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
     font-family: var(--maw-font-display);
     font-weight: 700;
     font-stretch: 100%;
-    font-size: 20px;
-    line-height: 26px;
+    font-size: var(--maw-font-size-h3);
+    line-height: var(--maw-line-height-h3);
   }
   .work h3 {
     text-transform: uppercase;
   }
   .summary {
     color: var(--maw-text-secondary);
-    font: 400 15px/22px var(--maw-font-body);
+    font: 400 var(--maw-font-size-body-s) / var(--maw-line-height-body-s) var(--maw-font-body);
   }
   .tech,
   .note {
@@ -533,8 +533,8 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
     font-family: var(--maw-font-display);
     font-weight: 800;
     font-stretch: 125%;
-    font-size: 28px;
-    line-height: 32px;
+    font-size: var(--maw-font-size-h2);
+    line-height: var(--maw-line-height-h2);
     text-transform: uppercase;
   }
   .band-proposition {
@@ -644,10 +644,6 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
     .stack-m {
       display: block;
     }
-    .band h2 {
-      font-size: 48px;
-      line-height: 50px;
-    }
   }
 
   /* Publication row, side by side (26:206). */
@@ -711,10 +707,6 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
       flex: 1 0 0;
       min-width: 1px;
       gap: var(--maw-space-32);
-    }
-    .proposition {
-      font-size: 20px;
-      line-height: 30px;
     }
     .actions {
       gap: var(--maw-space-16);
@@ -819,19 +811,9 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
     .highlights li::before {
       content: '▸ ';
     }
-    .built h3,
-    .rows h3 {
-      font-size: 28px;
-      line-height: 34px;
-    }
     .built .feature h3 {
       font-size: 40px;
       line-height: 44px;
-    }
-    .built .summary,
-    .rows .summary {
-      font-size: 17px;
-      line-height: 26px;
     }
     .links {
       gap: var(--maw-space-24);
@@ -949,10 +931,6 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [person, webSite] }
     .who {
       flex: none;
       width: 380px;
-    }
-    .job h3 {
-      font-size: 28px;
-      line-height: 34px;
     }
     .job-summary {
       flex: 1 0 0;
